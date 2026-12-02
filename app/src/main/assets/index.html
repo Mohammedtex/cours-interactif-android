@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours interactifs</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121816;--board:#1d2723;--line:#3a4a43;--ink:#ecebe3;--dim:#a9b3ad;--chalk:#f3d36b;--pink:#f08ea6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;padding:28px 18px 40px}
+h1{font-family:Caveat,cursive;color:var(--chalk);font-size:46px;line-height:1;margin:0 0 4px}
+p.sub{color:var(--dim);margin:0 0 22px}
+.list{display:grid;gap:12px;max-width:720px}
+a.c{display:block;text-decoration:none;color:var(--ink);background:var(--board);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:inset 0 0 0 4px #2c2620}
+a.c b{display:block;font-family:Caveat,cursive;font-size:32px;color:var(--chalk);line-height:1.1}
+a.c span{color:var(--dim);font-size:15px}
+button{margin-top:22px;width:100%;max-width:720px;min-height:56px;border-radius:14px;border:0;background:var(--pink);color:#2a1219;font:700 18px "Atkinson Hyperlegible",sans-serif}
+.note{color:var(--dim);font-size:14px;max-width:720px;margin-top:14px}
+</style>
+</head>
+<body>
+<h1>Cours interactifs</h1>
+<p class="sub">Informatique · CPGE</p>
+<div class="list" id="list"></div>
+<button id="open">Ouvrir un fichier .html…</button>
+<p class="note">Commandes : boutons en bas de l'écran, glissement du doigt, ou télécommande de présentation. L'assistant IA n'est disponible que sur claude.ai.</p>
+<script>
+{
+const COURS = [
+  ["cours/fonctions.html", "Fonctions (suite)", "Appel, arguments par défaut, assertions, modules, lambda, fonctions imbriquées"],
+  ["cours/recursivite.html", "Récursivité", "Cas de base, pile d'appels, terminaison, exponentiation rapide"]
+];
+document.getElementById("list").innerHTML = COURS.map(c => `<a class="c" href="${c[0]}"><b>${c[1]}</b><span>${c[2]}</span></a>`).join("");
+document.getElementById("open").onclick = () => { if (window.Android) window.Android.ouvrirFichier(); };
+}
+</script>
+</body>
+</html>

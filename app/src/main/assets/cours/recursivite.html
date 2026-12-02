@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Récursivité — cours interactif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, magistral, lisible du fond de la salle — un prof et son assistant au tableau.
+   IDEA: le tableau noir de la salle de classe, avec la craie et la console du professeur.
+   PICTURE: l'ardoise centrale où le cours s'écrit étape par étape ; la pile d'appels qui monte et redescend.
+   COLOUR and TYPE: ardoise vert-noir, craie blanche, craie jaune pour l'essentiel, craie rose pour l'action ; Caveat (craie) + Atkinson Hyperlegible + JetBrains Mono.
+   LAYOUT: barre de pilotage en haut, ardoise large à gauche, assistant IA à droite ; empilé sous 1000px. */
+:root{color-scheme:dark;--bg:#121816;--board:#1d2723;--board2:#24302b;--line:#3a4a43;--ink:#ecebe3;--dim:#a9b3ad;--chalk:#f3d36b;--pink:#f08ea6;--blue:#9cc8e6;--ok:#a6dba0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--board2);border-radius:10px;min-height:44px;padding:0 14px}
+button:hover{border-color:var(--dim)}
+:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.chalk{font-family:Caveat,cursive;font-weight:700;letter-spacing:.01em}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh;min-height:640px}
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:12px max(2vw,14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;margin-right:auto}
+.brand h1{margin:0;font-size:clamp(30px,2.6vw,42px);line-height:1;color:var(--chalk)}
+.brand span{color:var(--dim);font-size:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:34px;min-height:34px;padding:0;border-radius:50%;font-size:14px;color:var(--dim)}
+.dots button.on{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+.dots button.seen{color:var(--ink)}
+.clock{display:flex;align-items:center;gap:6px}
+.ring{--p:0;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--chalk) calc(var(--p)*1turn),var(--line) 0);border:0;padding:0;min-height:0}
+.ring b{width:46px;height:46px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:600 14px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.ring.end{animation:flash .5s 6 alternate}
+@keyframes flash{to{background:var(--pink)}}
+.clock .pre{min-height:36px;padding:0 10px;font-size:14px}
+.draw{background:var(--pink);color:#2a1219;border-color:var(--pink);font-weight:700;font-size:18px;padding:0 20px}
+.draw:hover{border-color:#fff}
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);min-height:0}
+.board{position:relative;margin:16px;border-radius:18px;background:radial-gradient(120% 90% at 20% 0%,#26332d 0%,var(--board) 55%,#18211d 100%);box-shadow:inset 0 0 0 10px #2c2620,inset 0 0 0 12px #3b332a,0 18px 40px #0008;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.slate{flex:1;overflow:auto;padding:clamp(26px,3.4vw,56px) clamp(26px,4vw,72px) 18px}
+.kind{color:var(--pink);font-size:28px;margin:0}
+.slate h2{margin:2px 0 18px;font-size:clamp(34px,3.4vw,58px);line-height:1.05;text-wrap:balance;font-family:Caveat,cursive;font-weight:700}
+.body{font-size:clamp(18px,1.35vw,23px);max-width:62ch}
+.body p{margin:.4em 0 .8em}
+.body ul{padding-left:1.2em;margin:.4em 0}.body li{margin:.35em 0}
+.body em{color:var(--chalk);font-style:normal}
+.box{border:2px dashed #f3d36b99;border-radius:14px;padding:14px 20px;margin:14px 0;background:#f3d36b0d}
+.box b.t{display:block;font-family:Caveat,cursive;font-size:1.35em;color:var(--chalk)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:none}
+pre{margin:8px 0;background:#0f1513;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:15px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+@media(min-width:1500px){pre{font-size:17px}}
+pre .k{color:var(--blue);font-weight:600}pre .c{color:#7f8f88;font-style:italic}
+.cap{font-size:13px;color:var(--dim);margin:0 0 4px}
+/* call stack */
+.stackw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:end;margin-top:6px}
+.stack{display:flex;flex-direction:column-reverse;gap:6px;min-height:330px;justify-content:flex-start;border-bottom:3px solid var(--dim);padding:8px 0}
+.fr{border:2px solid var(--ink);border-radius:10px;padding:8px 14px;font:16px "JetBrains Mono",monospace;background:#ffffff08;animation:up .35s ease-out}
+.fr.top{border-color:var(--chalk);color:var(--chalk);background:#f3d36b14}
+@keyframes up{from{transform:translateY(-14px);opacity:0}}
+.say{font-size:clamp(18px,1.3vw,22px)}
+.say .ret{color:var(--ok);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+/* question band */
+.qband{border-top:1px dashed var(--line);padding:14px clamp(26px,4vw,72px) 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;background:#0000002e}
+.qband .q{font-size:clamp(18px,1.3vw,22px)}
+.qband .q b{color:var(--pink);font-family:Caveat,cursive;font-size:1.3em;margin-right:8px}
+.ans{grid-column:1/-1;color:var(--ok);font-size:clamp(17px,1.2vw,21px);display:none}
+.ans.show{display:block;animation:up .3s}
+.nav{display:flex;gap:8px}
+.nav .next{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+/* agent */
+.agent{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ahead{padding:14px 16px 8px;display:flex;align-items:center;gap:10px}
+.ahead h3{margin:0;font-size:30px;color:var(--chalk);line-height:1}
+.st{font-size:13px;color:var(--dim);margin-left:auto;display:flex;align-items:center;gap:6px}
+.st i{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.st.live i{background:var(--ok);box-shadow:0 0 0 4px #a6dba033}
+.log{flex:1;overflow:auto;padding:6px 16px 10px;display:flex;flex-direction:column;gap:10px}
+.m{border-radius:14px;padding:10px 14px;max-width:96%;font-size:16.5px;white-space:pre-line}
+.m.u{align-self:flex-end;background:#f08ea61f;border:1px solid #f08ea655}
+.m.a{background:var(--board2);border:1px solid var(--line)}
+.m.sys{align-self:center;font-size:13.5px;color:var(--dim);text-align:center;background:none;padding:2px 8px}
+.m pre{white-space:pre;font-size:14px}
+.m .tools{font-size:13px;color:var(--chalk);margin-top:4px}
+.m .spk{min-height:32px;font-size:13px;padding:0 10px;margin-top:6px}
+.empty{color:var(--dim);font-size:15px;padding:6px 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 16px 8px}
+.chips button{min-height:36px;font-size:14px;border-radius:999px;padding:0 12px}
+.ask{display:flex;gap:8px;padding:8px 16px 16px}
+.ask input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0f1513;padding:0 14px;font-size:16px}
+.ask .send{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+.mic.on{background:var(--pink);color:#2a1219}
+.note{font-size:12.5px;color:var(--dim);padding:0 16px 12px;margin:0}
+/* overlays */
+.ov{position:fixed;inset:0;background:#0b0f0dd9;display:none;place-items:center;z-index:9;padding:16px}
+.ov.show{display:grid}
+.card{background:var(--board);border:1px solid var(--line);border-radius:20px;padding:26px;width:min(720px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 80px #000a}
+.big{text-align:center}
+.big .lbl{color:var(--dim);font-size:20px}
+.num{font-family:Caveat,cursive;font-weight:700;font-size:clamp(150px,22vw,300px);line-height:.9;color:var(--chalk);font-variant-numeric:tabular-nums}
+.num.roll{color:var(--ink);opacity:.75}
+.big .meta{color:var(--dim);font-size:15px;margin:6px 0 18px}
+.big .row{justify-content:center}
+.ok{background:var(--ok);color:#13230f;border-color:var(--ok);font-weight:700}
+.card h3{margin:0 0 6px;font-size:36px;color:var(--chalk)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin:14px 0}
+.grid button{padding:0;min-height:50px;position:relative;font-weight:700}
+.grid button.abs{opacity:.35;text-decoration:line-through}
+.grid button.pas{background:#f08ea626;border-color:#f08ea688}
+.grid button sup{position:absolute;top:3px;right:5px;font-size:11px;color:var(--chalk)}
+.legend{font-size:13.5px;color:var(--dim)}
+.field{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.field input{width:90px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0f1513;padding:0 10px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--chalk);color:#1d2723;padding:10px 18px;border-radius:999px;font-weight:700;display:none;z-index:10}
+.toast.show{display:block;animation:up .3s}
+.keys{font-size:12.5px;color:var(--dim)}
+.keys kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font:12px "JetBrains Mono",monospace}
+.demo{font-size:12.5px;color:var(--dim);padding:0 clamp(26px,4vw,72px) 12px;margin:0}
+@media(max-width:1000px){.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.agent{border-left:0;border-top:1px solid var(--line);min-height:520px}.slate{overflow:visible}}
+@media(max-width:600px){.board{margin:10px;box-shadow:inset 0 0 0 6px #2c2620,0 10px 24px #0008}.stackw{grid-template-columns:minmax(0,1fr)}.stack{min-height:260px}.qband{grid-template-columns:minmax(0,1fr)}.dots{order:5;width:100%}.keys{display:none}}
+.mbar{display:none}
+@media(max-width:700px){
+.top{padding:8px 12px;gap:8px}.brand h1{font-size:28px}.brand span{display:none}
+#fs,.draw,.clock .pre[data-s="180"],.nav,.demo{display:none}
+.dots button{width:28px;min-height:28px;font-size:12px}
+.ring{width:48px;height:48px}.ring b{width:40px;height:40px;font-size:12px}
+.slate{padding:20px 18px 12px}.qband{padding:12px 18px 16px}
+.slate h2{font-size:34px}.body{font-size:17px}pre{font-size:13px;padding:10px 12px}
+body{padding-bottom:84px}
+.main.ia .board{display:none}.main:not(.ia) .agent{display:none}
+.agent{border-top:0;min-height:calc(100vh - 170px)}
+.mbar{display:grid;grid-template-columns:56px minmax(0,1fr) auto 56px;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:8;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.mbar button{min-height:54px;font-size:20px;padding:0 12px}
+.mbar .mdraw{background:var(--pink);color:#2a1219;border-color:var(--pink);font-weight:700;font-size:17px}
+.mbar .mfwd{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+.mbar .mtab{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1 class="chalk">Récursivité</h1><span>MPSI · Informatique</span></div>
+    <nav class="dots" id="dots" aria-label="Étapes du cours"></nav>
+    <div class="clock" aria-label="Chronomètre">
+      <button class="ring" id="ring" title="Pause / reprise"><b id="clk">—</b></button>
+      <button class="pre" data-s="30">30 s</button><button class="pre" data-s="60">1 min</button><button class="pre" data-s="180">3 min</button>
+    </div>
+    <button id="cls">Classe</button>
+    <button class="draw" id="drawBtn">Qui répond ?</button>
+    <button id="fs" title="Plein écran">⛶</button>
+  </header>
+
+  <div class="main">
+    <section class="board" aria-live="polite">
+      <div class="slate">
+        <p class="kind chalk" id="kind"></p>
+        <h2 id="title"></h2>
+        <div class="body" id="body"></div>
+      </div>
+      <div class="qband">
+        <div class="q" id="q"></div>
+        <div class="nav"><button id="rev">Révéler</button><button id="prev" aria-label="Étape précédente">←</button><button class="next" id="next">Suivant →</button></div>
+        <div class="ans" id="ans"></div>
+      </div>
+      <p class="demo">Contenu de démonstration · <span class="keys">Télécommande : <kbd>›</kbd> réponse puis suite · <kbd>‹</kbd> retour · <kbd>▶</kbd> plein écran · <kbd>□</kbd> qui répond ? · <kbd>R</kbd> réponse · <kbd>C</kbd> chrono 1 min</span></p>
+    </section>
+
+    <aside class="agent">
+      <div class="ahead"><h3 class="chalk">Assistant</h3><span class="st" id="ast"><i></i><span>connexion…</span></span></div>
+      <div class="log" id="log"><p class="empty">Demande-moi une question pour la classe, une autre explication, un exercice type CNC… Je peux aussi désigner un élève ou lancer le chrono.</p></div>
+      <div class="chips" id="chips"></div>
+      <form class="ask" id="askf">
+        <button type="button" class="mic" id="mic" hidden title="Dicter">🎙</button>
+        <input id="inp" placeholder="Ex. : « choisis quelqu'un et pose-lui une question »" autocomplete="off">
+        <button class="send" id="send">Envoyer</button>
+      </form>
+      <p class="note" id="anote"></p>
+    </aside>
+  </div>
+</div>
+
+<nav class="mbar" aria-label="Commandes">
+  <button id="mBack" aria-label="Retour">‹</button>
+  <button class="mdraw" id="mDraw">Qui répond ?</button>
+  <button class="mtab" id="mTab">Assistant</button>
+  <button class="mfwd" id="mFwd" aria-label="Réponse puis étape suivante">›</button>
+</nav>
+
+<div class="ov" id="ovDraw" role="dialog" aria-modal="true" aria-label="Tirage au sort">
+  <div class="card big">
+    <div class="lbl">Élève n°</div>
+    <div class="num" id="num">–</div>
+    <div class="meta" id="dmeta"></div>
+    <div class="row"><button class="ok" id="pt">+1 point</button><button id="again">Retirer</button><button id="dclose">Fermer</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ovCls" role="dialog" aria-modal="true" aria-label="Classe">
+  <div class="card">
+    <h3 class="chalk">La classe</h3>
+    <div class="field"><label for="eff">Effectif</label><input id="eff" type="number" min="1" max="60"><button id="newRound">Nouveau tour</button><button id="zero">Scores à zéro</button><button id="cclose" style="margin-left:auto">Fermer</button></div>
+    <div class="grid" id="grid"></div>
+    <p class="legend">Télécommande : appuyez sur un bouton pour le tester. Dernière touche reçue : <b id="lastKey" style="color:var(--chalk)">aucune</b></p>
+    <p class="legend">Touchez un numéro pour le marquer absent (il ne sera pas tiré). En rose : déjà interrogés pendant ce tour. Le petit chiffre jaune, ce sont les points.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const STEPS = [
+ {kind:"Objectifs", title:"Ce que l'on saura faire à la fin de la séance",
+  body:`<ul><li>Écrire une fonction récursive <em>correcte</em> : cas de base + appel sur une instance plus petite.</li><li>Prouver sa <em>terminaison</em> à l'aide d'un variant.</li><li>Analyser sa <em>complexité</em> en temps et en espace (pile d'appels).</li></ul><p><b>Prérequis :</b> fonctions en Python, raisonnement par récurrence.</p>`,
+  q:"Quel raisonnement mathématique ressemble à la récursivité ?",
+  a:"Le raisonnement par récurrence : on traite un cas initial, puis on ramène le rang n au rang n − 1."},
+ {kind:"Motivation", title:"Calculer x¹⁰⁰⁰⁰⁰⁰ sans faire un million de multiplications",
+  body:`<p>Une boucle naïve fait <em>n</em> multiplications. Or :</p><div class="box"><b class="t">L'idée</b>x<sup>n</sup> = (x<sup>n/2</sup>)² si n est pair, et x<sup>n</sup> = x · (x<sup>⌊n/2⌋</sup>)² si n est impair.</div><p>Le problème de taille n se ramène au <em>même problème</em> de taille n/2 : c'est une définition récursive.</p>`,
+  q:"Combien de multiplications pour x¹⁶ en élevant au carré successivement ?",
+  a:"4 : x², x⁴, x⁸, x¹⁶."},
+ {kind:"Définition", title:"Fonction récursive",
+  body:`<div class="box"><b class="t">Définition</b>Une fonction est dite <em>récursive</em> lorsque sa définition fait appel à elle-même. Elle comporte :<ul><li>un ou plusieurs <em>cas de base</em>, traités sans appel récursif ;</li><li>un ou plusieurs <em>appels récursifs</em> portant sur des instances strictement plus petites.</li></ul></div>`,
+  q:"La définition f(n) = f(n) + 1 est-elle une définition récursive correcte ?",
+  a:"Non : il n'y a aucun cas de base et l'appel ne porte pas sur une instance plus petite. L'exécution ne termine pas (RecursionError en Python)."},
+ {kind:"Algorithme", title:"La factorielle",
+  body:`<div class="cols"><div><p class="cap">Pseudo-code</p><pre>fonction fact(n)      // n entier, n ≥ 0
+  si n = 0 alors
+    renvoyer 1
+  sinon
+    renvoyer n × fact(n − 1)</pre></div><div><p class="cap">Python 3</p><pre data-py>def fact(n):
+    """Renvoie n! pour un entier n >= 0."""
+    if n == 0:               # cas de base
+        return 1
+    return n * fact(n - 1)   # appel sur n - 1 < n
+
+# Jeu de tests
+assert fact(0) == 1
+assert fact(1) == 1
+assert fact(5) == 120</pre></div></div>`,
+  q:"Que se passe-t-il avec fact(-1) ?",
+  a:"n ne passe jamais par 0 : les appels s'enchaînent jusqu'à la limite de la pile (1000 par défaut), puis RecursionError. D'où la précondition n ≥ 0."},
+ {kind:"Exemple déroulé", title:"La pile d'appels de fact(4)", stack:true,
+  body:`<div class="stackw"><div class="stack" id="stk"></div><div><p class="say" id="say"></p><div class="row"><button class="ok" id="sNext">Étape suivante</button><button id="sReset">Recommencer</button></div></div></div>`,
+  q:"Quelle est la hauteur maximale de la pile pendant le calcul de fact(n) ?",
+  a:"n + 1 appels simultanés : fact(n), fact(n − 1), …, fact(0)."},
+ {kind:"Théorème", title:"Terminaison par un variant",
+  body:`<div class="box"><b class="t">Théorème</b>Soit v une fonction des arguments à valeurs dans ℕ (un <em>variant</em>). Si chaque appel effectue un nombre fini d'appels récursifs, tous sur des arguments de variant <em>strictement plus petit</em>, alors tout appel termine.</div><p><b>Preuve</b> (récurrence forte sur k = v). Supposons que tout appel de variant &lt; k termine. Un appel de variant k n'effectue qu'un nombre fini d'appels, tous de variant &lt; k, qui terminent : il termine donc.</p><p><b>Exemple :</b> pour fact, v(n) = n convient, car n − 1 &lt; n.</p>`,
+  q:"Proposer un variant pour la fonction puissance(x, n) de la motivation.",
+  a:"v = n : pour n ≥ 1, on a n // 2 < n, et n reste un entier naturel."},
+ {kind:"Algorithme", title:"Exponentiation rapide",
+  body:`<div class="cols"><div><p class="cap">Pseudo-code</p><pre>fonction puissance(x, n)   // n ≥ 0
+  si n = 0 alors renvoyer 1
+  y ← puissance(x, n div 2)
+  si n est pair alors
+    renvoyer y × y
+  sinon
+    renvoyer x × y × y</pre></div><div><p class="cap">Python 3</p><pre data-py>def puissance(x, n):
+    """Renvoie x**n pour un entier n >= 0."""
+    if n == 0:
+        return 1
+    y = puissance(x, n // 2)   # UN seul appel
+    if n % 2 == 0:
+        return y * y
+    return x * y * y
+
+# Jeu de tests
+assert puissance(3, 0) == 1
+assert puissance(2, 10) == 1024
+assert puissance(5, 13) == 5 ** 13</pre></div></div>`,
+  q:"Combien d'appels récursifs déclenche puissance(x, 13) ?",
+  a:"Les appels portent sur n = 6, 3, 1, 0 : 4 appels récursifs, soit 5 appels au total."},
+ {kind:"Complexité", title:"Temps et espace",
+  body:`<p>On compte les multiplications, supposées de coût constant.</p><div class="box"><b class="t">fact(n)</b>C(0) = 0 et C(n) = C(n − 1) + 1, donc C(n) = n : temps <em>O(n)</em>. La pile monte à n + 1 appels : espace <em>O(n)</em>.</div><div class="box"><b class="t">puissance(x, n)</b>Pour n ≥ 1, on fait ⌊log₂ n⌋ + 2 appels, avec au plus 2 multiplications chacun : temps <em>O(log n)</em>, espace de pile <em>O(log n)</em>.</div>`,
+  q:"Et la boucle naïve p = 1 ; répéter n fois p = p × x ?",
+  a:"n multiplications : O(n) en temps, mais O(1) en espace (aucune pile d'appels)."},
+ {kind:"Erreurs classiques", title:"Les pièges à éviter",
+  body:`<ul><li>Oublier le cas de base, ou un cas de base <em>inatteignable</em> (fact(-1)).</li><li>Appeler deux fois au lieu de stocker : <code>return puissance(x, n//2) * puissance(x, n//2)</code> donne C(n) = 2C(n/2) + O(1), soit <em>O(n)</em>. Tout le gain est perdu.</li><li>Confondre <code>print</code> et <code>return</code> : l'appelant reçoit <code>None</code>.</li><li>Croire la récursivité gratuite en mémoire : chaque appel occupe la pile.</li></ul>`,
+  q:"Pourquoi fib(n) = fib(n − 1) + fib(n − 2), écrit naïvement, est-il si lent ?",
+  a:"Les mêmes valeurs sont recalculées : le nombre d'appels vaut 2F(n+1) − 1, il croît comme φⁿ (exponentiel). Remède : la mémoïsation ou une version itérative."},
+ {kind:"Exercices", title:"Du plus simple au niveau concours",
+  body:`<ul><li><b>Application.</b> Écrire somme_chiffres(n) récursive pour n ≥ 0 (somme_chiffres(1234) = 10). Donner un variant.</li><li><b>Approfondissement.</b> Écrire est_palindrome(s) récursive. Comparer la complexité avec des tranches s[1:-1] (copies, O(n²)) et avec deux indices (O(n)).</li><li><b>Type concours.</b> On note C(p, q) le nombre de chemins de (0,0) à (p,q) par pas « droite » ou « haut ». Établir C(p, q) = C(p − 1, q) + C(p, q − 1), écrire la fonction, montrer que la version naïve est exponentielle, puis proposer mieux.</li></ul>`,
+  q:"Combien de chemins pour p = q = 2 ?",
+  a:"C(2,2) = 6, c'est-à-dire le coefficient binomial (4 parmi 2)."}
+];
+
+const $ = s => document.querySelector(s);
+const KC = "cours-classe-v1", K = "cours-rec-v1";   // la classe est partagée entre tous les cours
+let st = {n:32, abs:[], pas:[], sc:{}, step:0, seen:[0]};
+try { const p = JSON.parse(localStorage.getItem(K)); if (p) Object.assign(st, p); const c = JSON.parse(localStorage.getItem(KC)); if (c && c.n) Object.assign(st, c); } catch(e) {}
+const save = () => { try { localStorage.setItem(KC, JSON.stringify({n:st.n, abs:st.abs, pas:st.pas, sc:st.sc})); localStorage.setItem(K, JSON.stringify({step:st.step, seen:st.seen})); } catch(e) {} };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("show"), 2200); };
+const hl = code => code.split("\n").map(l => { const i = l.indexOf("#"); const a = i < 0 ? l : l.slice(0, i), c = i < 0 ? "" : l.slice(i);
+  return esc(a).replace(/\b(def|return|if|else|elif|for|while|in|assert|not|and|or)\b/g, '<span class="k">$1</span>') + (c ? '<span class="c">' + esc(c) + '</span>' : ""); }).join("\n");
+
+/* ---- steps ---- */
+function renderDots(){
+  $("#dots").innerHTML = STEPS.map((s,i) => `<button class="${i===st.step?'on':''} ${st.seen.includes(i)?'seen':''}" data-i="${i}" title="${esc(s.kind)}">${i+1}</button>`).join("");
+}
+function go(i){
+  st.step = Math.max(0, Math.min(STEPS.length-1, i));
+  if (!st.seen.includes(st.step)) st.seen.push(st.step);
+  save(); const s = STEPS[st.step];
+  $("#kind").textContent = s.kind; $("#title").textContent = s.title; $("#body").innerHTML = s.body;
+  for (const p of $("#body").querySelectorAll("pre[data-py]")) p.innerHTML = hl(p.textContent);
+  $("#q").innerHTML = `<b>Question</b>${esc(s.q)}`; $("#ans").textContent = s.a; $("#ans").classList.remove("show"); $("#rev").textContent = "Révéler";
+  $("#prev").disabled = st.step === 0; $("#next").disabled = st.step === STEPS.length-1;
+  $(".slate").scrollTop = 0; renderDots();
+  if (s.stack) initStack();
+}
+function reveal(){ const a = $("#ans"); a.classList.toggle("show"); $("#rev").textContent = a.classList.contains("show") ? "Masquer" : "Révéler"; }
+
+/* ---- pile d'appels ---- */
+const EV = []; for (let n=4; n>=0; n--) EV.push({t:"call", n}); { let v=1; EV.push({t:"ret", n:0, v:1}); for (let n=1; n<=4; n++){ v*=n; EV.push({t:"ret", n, v}); } }
+let sk = 0;
+function initStack(){ sk = 0; drawStack(); $("#sNext").onclick = () => { if (sk < EV.length) { sk++; drawStack(); } }; $("#sReset").onclick = () => { sk = 0; drawStack(); }; }
+function drawStack(){
+  const frames = [], got = {}; let msg = "On appelle fact(4). Que va-t-il se passer ?";
+  for (let i=0; i<sk; i++){ const e = EV[i];
+    if (e.t === "call"){ frames.push(e.n); msg = e.n === 0 ? "fact(0) : cas de base atteint, on ne rappelle plus." : `fact(${e.n}) attend le résultat de fact(${e.n-1}) : on empile.`; }
+    else { frames.pop(); got[e.n+1] = e.v; msg = e.n === 4 ? `<span class="ret">fact(4) renvoie 24.</span> La pile est vide : calcul terminé.` : `<span class="ret">fact(${e.n}) renvoie ${e.v}</span> : on dépile, et fact(${e.n+1}) peut finir son calcul.`; }
+  }
+  $("#stk").innerHTML = frames.map((n,i) => { const top = i === frames.length-1;
+    const ex = n === 0 ? "fact(0) → 1" : got[n] !== undefined ? `fact(${n}) → ${n} × ${got[n]}` : `fact(${n}) → ${n} × fact(${n-1}) …`;
+    return `<div class="fr ${top?'top':''}">${ex}</div>`; }).join("");
+  $("#say").innerHTML = msg + `<br><small style="color:var(--dim)">Hauteur de pile : ${frames.length}</small>`;
+  $("#sNext").disabled = sk >= EV.length;
+}
+
+/* ---- tirage ---- */
+const pool = () => { const p = []; for (let i=1; i<=st.n; i++) if (!st.abs.includes(i) && !st.pas.includes(i)) p.push(i); return p; };
+const rnd = k => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % k; } catch(e) { return Math.floor(Math.random()*k); } };
+let cur = null;
+function draw(){
+  let p = pool();
+  if (!p.length){ st.pas = []; p = pool(); if (p.length) toast("Tout le monde est passé : nouveau tour"); }
+  if (!p.length){ toast("Aucun élève présent"); return null; }
+  cur = p[rnd(p.length)]; st.pas.push(cur); save(); showDraw(cur, p.length-1);
+  return {numero: cur, restants_dans_le_tour: p.length-1};
+}
+function showDraw(x, left){
+  $("#ovDraw").classList.add("show"); const el = $("#num"); $("#dmeta").textContent = "";
+  const done = () => { el.classList.remove("roll"); el.textContent = x; $("#dmeta").textContent = `${left} élève${left>1?'s':''} restant${left>1?'s':''} dans ce tour · ${st.sc[x]||0} point${(st.sc[x]||0)>1?'s':''}`; $("#pt").focus(); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  el.classList.add("roll"); let t = 0; clearInterval(showDraw.h);
+  showDraw.h = setInterval(() => { el.textContent = 1 + rnd(st.n); if ((t += 70) > 1100){ clearInterval(showDraw.h); done(); } }, 70);
+}
+const closeOv = () => { for (const o of document.querySelectorAll(".ov")) o.classList.remove("show"); };
+
+/* ---- classe ---- */
+function renderGrid(){
+  $("#eff").value = st.n; let h = "";
+  for (let i=1; i<=st.n; i++) h += `<button data-n="${i}" class="${st.abs.includes(i)?'abs':''} ${st.pas.includes(i)?'pas':''}" aria-label="Élève ${i}">${i}${st.sc[i]?`<sup>${st.sc[i]}</sup>`:''}</button>`;
+  $("#grid").innerHTML = h;
+}
+
+/* ---- chrono ---- */
+let tEnd = 0, tTot = 0, tLeft = 0, tH = null, actx = null;
+function beep(){ try { actx = actx || new AudioContext(); [0, .25, .5].forEach(d => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.15, actx.currentTime+d); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+d+.2); o.connect(g).connect(actx.destination); o.start(actx.currentTime+d); o.stop(actx.currentTime+d+.22); }); } catch(e) {} }
+function fmt(s){ s = Math.ceil(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+function tick(){ const left = Math.max(0, (tEnd - Date.now())/1000); $("#clk").textContent = fmt(left); $("#ring").style.setProperty("--p", tTot ? left/tTot : 0);
+  if (left <= 0){ clearInterval(tH); tH = null; tEnd = 0; $("#ring").classList.add("end"); $("#clk").textContent = "0:00"; beep(); toast("Temps écoulé !"); } }
+function startTimer(s){ s = Math.max(5, Math.min(1800, Math.round(+s || 60))); try { actx = actx || new AudioContext(); } catch(e) {}
+  $("#ring").classList.remove("end"); tTot = s; tEnd = Date.now() + s*1000; clearInterval(tH); tH = setInterval(tick, 200); tick(); return {chrono_lance: s}; }
+function toggleTimer(){ if (tH){ tLeft = (tEnd - Date.now())/1000; clearInterval(tH); tH = null; $("#clk").textContent = "❚❚ " + fmt(tLeft); }
+  else if (tLeft > 0){ tEnd = Date.now() + tLeft*1000; tLeft = 0; tH = setInterval(tick, 200); } }
+
+/* ---- assistant ---- */
+let sample = null, tts = null, dict = null, busy = false; const hist = [];
+const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+const CHIPS = [
+ ["Question rapide", "Pose UNE question courte à la classe sur l'étape affichée, sans donner la réponse."],
+ ["Désigne un élève", "Tire au sort un élève avec l'outil tirer_eleve, puis adresse-lui une question courte sur l'étape affichée (sans la réponse)."],
+ ["Donne la réponse", "Donne la réponse attendue à ta dernière question, avec une justification brève."],
+ ["Explique autrement", "Ré-explique la notion de l'étape affichée autrement, avec une analogie concrète, en 4 phrases au plus."],
+ ["Piège à trouver", "Montre un court code Python faux qu'un élève pourrait écrire sur cette notion, et demande à la classe de trouver l'erreur, sans la révéler."],
+ ["Exercice type CNC", "Propose un court exercice de niveau concours (CNC) sur cette notion : énoncé seul, en 2 ou 3 questions progressives."]
+];
+$("#chips").innerHTML = CHIPS.map((c,i) => `<button data-c="${i}">${c[0]}</button>`).join("");
+const SYS = `Tu es l'assistant pédagogique d'un professeur d'informatique de CPGE (MPSI, Maroc, préparation au CNC), pendant un cours projeté au tableau devant la classe. Chapitre : Récursivité.
+Règles : réponds en français, brièvement (120 mots au plus), avec des phrases lisibles de loin. Pas de Markdown (ni **, ni #) ; des tirets en début de ligne sont permis. Le code éventuel est du Python 3 simple, sans bibliothèque, placé entre \`\`\` et \`\`\`. Rigueur : définitions exactes, complexités justes. Si tu dépasses le programme de première année, écris « (hors-programme) ».
+Les élèves sont désignés uniquement par leur numéro : n'invente jamais de nom.
+Outils : tirer_eleve (désigne un élève au hasard, sans répétition dans le tour), lancer_chrono (temps de réflexion en secondes), aller_a_etape (affiche l'étape numéro 1 à ${STEPS.length}). Utilise-les quand le professeur le demande ou quand c'est naturel.`;
+const TOOLS = [
+ {name:"tirer_eleve", description:"Tire au sort le numéro d'un élève présent, pas encore interrogé dans le tour, et l'affiche en grand.", inputSchema:{type:"object", properties:{}}, execute: () => { const r = draw(); if (!r) throw new Error("aucun élève disponible"); return r; }},
+ {name:"lancer_chrono", description:"Lance le chronomètre de réflexion affiché au tableau.", inputSchema:{type:"object", properties:{secondes:{type:"integer", description:"durée en secondes, de 10 à 600"}}, required:["secondes"]}, execute: i => startTimer(i && i.secondes)},
+ {name:"aller_a_etape", description:"Affiche une étape du cours au tableau.", inputSchema:{type:"object", properties:{numero:{type:"integer"}}, required:["numero"]}, execute: i => { go((i && i.numero || 1) - 1); return {etape: st.step+1, titre: STEPS[st.step].title}; }}
+];
+function context(){ const s = STEPS[st.step]; const d = document.createElement("div"); d.innerHTML = s.body;
+  return `Étapes du cours : ${STEPS.map((x,i)=>`${i+1}. ${x.kind} – ${x.title}`).join(" ; ")}.
+Étape affichée : ${st.step+1}. ${s.kind} – ${s.title}
+Contenu : ${d.textContent.replace(/\s+/g," ").trim()}
+Question du tableau : ${s.q} (réponse attendue : ${s.a})
+Classe : ${st.n} élèves, numéros 1 à ${st.n}.`; }
+function rich(el, text){ el.textContent = ""; text.split("```").forEach((part, i) => {
+  if (i % 2){ const pre = document.createElement("pre"); pre.textContent = part.replace(/^python\n|^\n/, "").replace(/\n$/, ""); el.appendChild(pre); }
+  else if (part.trim()){ const p = document.createElement("div"); p.textContent = part.replace(/\*\*/g, "").trim(); el.appendChild(p); } }); }
+function addMsg(cls, text){ const e = $("#log .empty"); if (e) e.remove(); const m = document.createElement("div"); m.className = "m " + cls; if (text) m.textContent = text; $("#log").appendChild(m); $("#log").scrollTop = 1e9; return m; }
+async function ask(text, label){
+  text = text.trim(); if (!text || busy) return;
+  if (!sample){ fallback(text, label); return; }
+  busy = true; $("#send").disabled = true; addMsg("u", label || text); if (!label) $("#inp").value = "";
+  const m = addMsg("a", "…"); const body = document.createElement("div"); m.textContent = ""; m.appendChild(body); body.textContent = "…";
+  const used = [];
+  const tools = TOOLS.map(t => ({...t, execute: inp => { used.push(t.name); return t.execute(inp); }}));
+  const prompt = `${SYS}\n\n${context()}\n\n${hist.slice(-8).map(h => (h.r === "u" ? "Professeur : " : "Assistant : ") + h.t).join("\n")}\nProfesseur : ${text}\nAssistant :`;
+  try {
+    const r = await sample(prompt, {tools, cache:false, onText: ({text}) => { rich(body, text); $("#log").scrollTop = 1e9; }});
+    rich(body, r.text); hist.push({r:"u", t:text}, {r:"a", t:r.text});
+    if (used.length){ const u = document.createElement("div"); u.className = "tools"; u.textContent = "Action : " + used.map(n => ({tirer_eleve:"élève tiré au sort", lancer_chrono:"chrono lancé", aller_a_etape:"étape affichée"}[n])).join(", "); m.appendChild(u); }
+    if (tts){ const b = document.createElement("button"); b.className = "spk"; b.textContent = "🔊 Lire à voix haute"; b.onclick = () => tts.speak(r.text.replace(/```[\s\S]*?```/g, " (voir le code au tableau) ").slice(0, 1900), {language:"fr"}).catch(() => {}); m.appendChild(b); }
+  } catch(e) {
+    body.textContent = e && e.code === "rate_limited" ? "Trop de demandes d'un coup : réessaie dans quelques secondes." : e && e.code === "not_granted" ? "L'assistant n'est pas autorisé dans cette vue." : "Je n'ai pas pu répondre. Réessaie.";
+    if (e && e.code === "not_granted"){ sample = null; status(); }
+  }
+  busy = false; $("#send").disabled = false;
+}
+function fallback(text, label){ addMsg("u", label || text); if (!label) $("#inp").value = ""; const s = STEPS[st.step];
+  if (/tire|choisi|désign|qui/i.test(text)) { draw(); addMsg("sys", "Élève tiré au sort."); }
+  else if (/chrono|minute|temps/i.test(text)) { startTimer(60); addMsg("sys", "Chrono lancé : 1 min."); }
+  else addMsg("a", "Assistant hors ligne. Question de la banque :\n" + s.q);
+}
+function status(){ const a = $("#ast"); a.classList.toggle("live", !!sample); a.lastElementChild.textContent = sample ? "en ligne" : "hors ligne";
+  $("#anote").textContent = sample ? "L'assistant voit l'étape affichée et peut tirer un élève, lancer le chrono ou changer d'étape." : "Hors ligne : le tirage, le chrono et la banque de questions fonctionnent ; l'IA s'active quand la page est ouverte sur claude.ai."; }
+status();
+use("sample").then(s => { sample = s; status(); });
+use("tts").then(t => { tts = t; });
+use("dictation").then(d => { if (!d) return; dict = d; const b = $("#mic"); b.hidden = false; let base = "";
+  d.onPartial(({text}) => { $("#inp").value = (base + " " + text).trim(); });
+  d.onFinal(({text}) => { base = (base + " " + text).trim(); $("#inp").value = base; });
+  d.onState(({state}) => { b.classList.toggle("on", state === "listening"); if (state === "listening") base = $("#inp").value; });
+  b.onclick = () => { if (b.classList.contains("on")) d.stop().catch(() => {}); else d.start().catch(() => {}); };
+});
+
+/* ---- events ---- */
+$("#dots").onclick = e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); };
+$("#prev").onclick = () => go(st.step-1); $("#next").onclick = () => go(st.step+1); $("#rev").onclick = reveal;
+$("#drawBtn").onclick = draw; $("#again").onclick = draw; $("#dclose").onclick = closeOv; $("#cclose").onclick = closeOv;
+$("#pt").onclick = () => { if (cur){ st.sc[cur] = (st.sc[cur]||0) + 1; save(); toast(`+1 point pour le n° ${cur}`); } closeOv(); };
+$("#cls").onclick = () => { renderGrid(); $("#ovCls").classList.add("show"); };
+$("#grid").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = +b.dataset.n; st.abs = st.abs.includes(n) ? st.abs.filter(x => x !== n) : [...st.abs, n]; save(); renderGrid(); };
+$("#eff").onchange = e => { st.n = Math.max(1, Math.min(60, +e.target.value || 32)); st.abs = st.abs.filter(x => x <= st.n); st.pas = st.pas.filter(x => x <= st.n); save(); renderGrid(); };
+$("#newRound").onclick = () => { st.pas = []; save(); renderGrid(); toast("Nouveau tour"); };
+$("#zero").onclick = () => { st.sc = {}; save(); renderGrid(); toast("Scores remis à zéro"); };
+for (const o of document.querySelectorAll(".ov")) o.addEventListener("click", e => { if (e.target === o) closeOv(); });
+for (const b of document.querySelectorAll(".pre")) b.onclick = () => startTimer(+b.dataset.s);
+$("#ring").onclick = toggleTimer;
+$("#fs").onclick = () => fullscreen();
+$("#chips").onclick = e => { const b = e.target.closest("button"); if (b) ask(CHIPS[+b.dataset.c][1], CHIPS[+b.dataset.c][0]); };
+$("#askf").onsubmit = e => { e.preventDefault(); ask($("#inp").value); };
+/* ---- télécommande de présentation (‹ › = PageUp/PageDown ou flèches, ▶ = F5/Échap, □ = « . » ou « b ») ---- */
+const drawOpen = () => $("#ovDraw").classList.contains("show");
+function forward(){
+  if (drawOpen()) return $("#pt").click();                                  // › pendant un tirage : +1 point
+  if (STEPS[st.step].stack && sk < EV.length){ sk++; return drawStack(); }  // fait avancer la pile d'appels
+  if (!$("#ans").classList.contains("show")) return reveal();               // 1er appui : révèle la réponse
+  go(st.step+1);                                                            // 2e appui : étape suivante
+}
+function backward(){ if (drawOpen() || $("#ovCls").classList.contains("show")) return closeOv(); go(st.step-1); }
+function fullscreen(){ try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); } catch(e) {} }
+document.addEventListener("keydown", e => {
+  const lk = $("#lastKey"); if (lk) lk.textContent = (e.shiftKey ? "Maj + " : "") + (e.key === " " ? "Espace" : e.key);
+  const k = e.key, typing = e.target && e.target.closest && e.target.closest("input,textarea");
+  if (k === "F5"){ e.preventDefault(); return fullscreen(); }               // jamais de rechargement de la page
+  if (k === "Escape"){ closeOv(); return; }
+  if (k === "PageDown"){ e.preventDefault(); return forward(); }
+  if (k === "PageUp"){ e.preventDefault(); return backward(); }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const l = k.toLowerCase();
+  if (l === "arrowright"){ e.preventDefault(); forward(); }
+  else if (l === "arrowleft"){ e.preventDefault(); backward(); }
+  else if (k === "." || l === "b"){ e.preventDefault(); draw(); }           // bouton écran noir : qui répond ?
+  else if (l === "t") draw(); else if (l === "r") reveal(); else if (l === "c") startTimer(60);
+});
+/* ---- mobile : barre du bas, onglets, glissement ---- */
+$("#mBack").onclick = backward; $("#mFwd").onclick = forward; $("#mDraw").onclick = draw;
+$("#mTab").onclick = () => { const m = $(".main"), on = m.classList.toggle("ia"); $("#mTab").textContent = on ? "Cours" : "Assistant"; if (on) $("#log").scrollTop = 1e9; };
+{ let x0 = null, y0 = 0; const sl = $(".board");
+  sl.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  sl.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest("pre,.scroll")) (dx < 0 ? forward : backward)(); }, {passive:true}); }
+go(st.step);
+}
+</script>
+</body>
+</html>
