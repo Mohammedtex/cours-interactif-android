@@ -22,7 +22,7 @@ button{cursor:pointer;border:1px solid var(--line);background:var(--board2);bord
 button:hover{border-color:var(--dim)}
 :focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
 .chalk{font-family:Caveat,cursive;font-weight:700;letter-spacing:.01em}
-.app{display:grid;grid-template-rows:auto 1fr;height:100vh;min-height:640px}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;min-height:640px}
 /* top bar */
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:12px max(2vw,14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:baseline;gap:12px;margin-right:auto}
@@ -129,6 +129,40 @@ pre .k{color:var(--blue);font-weight:600}pre .c{color:#7f8f88;font-style:italic}
 .demo{font-size:12.5px;color:var(--dim);padding:0 clamp(26px,4vw,72px) 12px;margin:0}
 @media(max-width:1000px){.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.agent{border-left:0;border-top:1px solid var(--line);min-height:520px}.slate{overflow:visible}}
 @media(max-width:600px){.board{margin:10px;box-shadow:inset 0 0 0 6px #2c2620,0 10px 24px #0008}.stackw{grid-template-columns:minmax(0,1fr)}.stack{min-height:260px}.qband{grid-template-columns:minmax(0,1fr)}.dots{order:5;width:100%}.keys{display:none}}
+.prog{height:3px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--chalk));transition:width .5s ease}
+.slate.enter{animation:slidein .45s ease-out}@keyframes slidein{from{opacity:0;transform:translateX(22px)}}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0 14px;max-width:none}
+.goals div{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#ffffff06}
+.goals b{display:block;font-family:Caveat,cursive;font-size:1.6em;color:var(--chalk);line-height:1.1}.goals span{color:var(--dim);font-size:.85em}
+.code{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0f1513;margin:12px 0;max-width:820px}
+.code .bar{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
+.code .bar span{margin-right:auto}.code .bar button{min-height:36px;font-size:14px;padding:0 14px}
+.code .run{background:var(--ok);color:#13230f;border-color:var(--ok);font-weight:700}
+.code pre{margin:0;border:0;border-radius:0}
+.code textarea{display:block;width:100%;background:#0b100e;color:var(--ink);border:0;padding:14px 16px;font:15px/1.5 "JetBrains Mono",monospace;resize:vertical;outline:none}
+.out{border-top:1px dashed var(--line);padding:12px 16px;font:16px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;color:var(--ok);animation:up .3s}
+.out.err{color:var(--pink)}.out.wait{color:var(--dim);font-style:italic}
+.pred{display:grid;gap:8px;margin:16px 0;max-width:820px}
+.pr{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);align-items:center;gap:14px;text-align:left;min-height:54px;background:#ffffff05;border:1px dashed var(--line);border-radius:12px;padding:8px 16px}
+.pr code{font:16px "JetBrains Mono",monospace;color:var(--blue)}.pr .arrow{color:var(--chalk);font-size:20px}
+.pr .res{font:700 16px "JetBrains Mono",monospace;color:var(--dim)}
+.pr.on{border-style:solid;border-color:#a6dba055;background:#a6dba00d}.pr.on .res{color:var(--ok);animation:up .3s}
+.pr.err{border-color:#f08ea666;background:#f08ea60d}.pr.err .res{color:var(--pink)}
+.quiz{max-width:860px}.quiz .qn{color:var(--pink);font-family:Caveat,cursive;font-size:26px;margin:0}
+.quiz h4{font-size:clamp(22px,1.8vw,30px);line-height:1.3;margin:4px 0 16px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:70px;text-align:left;display:flex;gap:14px;align-items:center;border-radius:14px;font:17px "JetBrains Mono",monospace;transition:transform .15s}
+.opts button:hover{transform:translateY(-2px)}.opts b{font:700 30px Caveat,cursive;color:var(--chalk);flex:none}
+.opts .good{background:#a6dba026;border-color:var(--ok);animation:pop .4s}.opts .bad{background:#f08ea626;border-color:var(--pink)}.opts .dim{opacity:.4}
+@keyframes pop{50%{transform:scale(1.04)}}
+.fb{min-height:1.6em;margin:14px 0 4px;font-size:clamp(17px,1.3vw,21px)}.fb.yes{color:var(--ok)}.fb.no{color:var(--pink)}
+.done{text-align:center;padding:24px 0}.done span{font-size:clamp(90px,10vw,150px);color:var(--chalk);line-height:1}.done p{color:var(--dim);font-size:20px}
+.traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:6px 0 12px;max-width:none}
+.traps div{border:1px solid #f08ea644;border-radius:12px;padding:10px 14px;background:#f08ea60a}
+.traps code{color:var(--pink);font:15px "JetBrains Mono",monospace}.traps span{display:block;color:var(--dim);font-size:.85em;margin-top:2px}
+.ex{display:grid;gap:12px;max-width:900px}.ex div{border-left:4px solid var(--chalk);padding:8px 16px;background:#ffffff05;border-radius:0 12px 12px 0}
+.ex b{display:block;font-family:Caveat,cursive;font-size:1.5em;color:var(--chalk)}
+@media(max-width:700px){.pr{grid-template-columns:minmax(0,1fr)}.pr .arrow{display:none}.opts{grid-template-columns:minmax(0,1fr)}.opts button{min-height:56px;font-size:15px}.goals b{font-size:1.4em}}
 .mbar{display:none}
 @media(max-width:700px){
 .top{padding:8px 12px;gap:8px}.brand h1{font-size:28px}.brand span{display:none}
@@ -152,7 +186,7 @@ body{padding-bottom:84px}
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><h1 class="chalk">Fonctions (suite)</h1><span>MPSI · PCSI · Informatique</span></div>
+    <div class="brand"><h1 class="chalk">Fonctions (suite)</h1><span>1re année CPGE · Informatique</span></div>
     <nav class="dots" id="dots" aria-label="Étapes du cours"></nav>
     <div class="clock" aria-label="Chronomètre">
       <button class="ring" id="ring" title="Pause / reprise"><b id="clk">—</b></button>
@@ -162,6 +196,7 @@ body{padding-bottom:84px}
     <button class="draw" id="drawBtn">Qui répond ?</button>
     <button id="fs" title="Plein écran">⛶</button>
   </header>
+  <div class="prog"><i id="progbar"></i></div>
 
   <div class="main">
     <section class="board" aria-live="polite">
@@ -223,110 +258,99 @@ body{padding-bottom:84px}
 {
 const STEPS = [
  {kind:"Objectifs", title:"Bien se servir des fonctions",
-  body:`<ul><li>Comprendre ce qui se passe lors d'un <em>appel</em> de fonction.</li><li>Utiliser des <em>arguments par défaut</em> et des arguments nommés.</li><li>Protéger une fonction par des <em>assertions</em>.</li><li>Importer et utiliser un <em>module</em>.</li><li>Définir des fonctions anonymes avec <em>lambda</em>.</li><li>Écrire des <em>fonctions imbriquées</em>.</li></ul><p><b>Prérequis :</b> def, return, types de base, boucles.</p>`,
+  body:`<div class="goals"><div><b>Appeler</b><span>ce qui se passe quand on écrit f(3)</span></div><div><b>Par défaut</b><span>des paramètres qu'on peut omettre</span></div><div><b>assert</b><span>vérifier avant de calculer</span></div><div><b>import</b><span>utiliser un module</span></div><div><b>lambda</b><span>une fonction en une ligne</span></div><div><b>Imbriquer</b><span>une fonction dans une fonction</span></div></div><p><b>Prérequis :</b> def et return, variables, types de base.</p>`,
   q:"Quelle est la différence entre un paramètre et un argument ?",
   a:"Le paramètre est le nom écrit dans la définition (def f(x)) ; l'argument est la valeur transmise lors de l'appel (f(3))."},
- {kind:"Définition", title:"Que se passe-t-il lors d'un appel ?",
-  body:`<div class="box"><b class="t">Appel de fonction</b>Lors de l'appel f(a₁, …, aₙ) :<ul><li>les arguments sont <em>évalués</em> ;</li><li>leurs valeurs sont liées aux paramètres, qui sont des <em>variables locales</em> ;</li><li>le corps s'exécute jusqu'au premier return ;</li><li>l'appel est <em>remplacé par la valeur renvoyée</em> (None s'il n'y a pas de return).</li></ul></div><pre data-py>def moyenne(a, b):
+ {kind:"Appel d'une fonction", title:"Que se passe-t-il quand on appelle une fonction ?",
+  body:`<div class="box"><b class="t">À retenir</b>Lors de l'appel f(a, b) : les arguments sont <em>calculés</em>, puis rangés dans les paramètres ; le corps s'exécute jusqu'au return ; l'appel est <em>remplacé par la valeur renvoyée</em>. Sans return, la fonction renvoie <em>None</em>.</div><pre data-py data-run>def moyenne(a, b):
     return (a + b) / 2
 
-m = moyenne(12, 15)    # m vaut 13.5
-r = print("bonjour")   # affiche bonjour ; r vaut None</pre>`,
-  q:"Que vaut x après x = moyenne(moyenne(10, 20), 5) ?",
-  a:"10.0 : l'appel intérieur est évalué d'abord (15.0), puis (15.0 + 5) / 2 = 10.0."},
- {kind:"Définition", title:"Arguments par défaut et arguments nommés",
-  body:`<div class="box"><b class="t">Définition</b>Un paramètre peut recevoir une <em>valeur par défaut</em>, utilisée si l'appel ne fournit pas l'argument correspondant. À l'appel, on peut aussi nommer les arguments : leur ordre n'importe plus.</div><pre data-py>def puissance(x, n=2):
-    """Renvoie x**n ; n vaut 2 par défaut."""
+print(moyenne(12, 15))
+print(moyenne(moyenne(10, 20), 5))</pre>`,
+  pred:[["moyenne(12, 15)","13.5"],["moyenne(moyenne(10, 20), 5)","10.0"],["r = print(\"bonjour\")","affiche bonjour, et r vaut None"]],
+  q:"Pourquoi moyenne(moyenne(10, 20), 5) vaut-il 10.0 ?",
+  a:"L'appel intérieur est calculé d'abord : 15.0. Puis moyenne(15.0, 5) = 20.0 / 2 = 10.0."},
+ {kind:"Arguments par défaut", title:"Des paramètres qu'on peut omettre",
+  body:`<div class="box"><b class="t">À retenir</b>Un paramètre peut avoir une <em>valeur par défaut</em> : elle sert si l'appel ne donne pas cet argument. On peut aussi <em>nommer</em> les arguments à l'appel ; leur ordre n'importe plus.</div><pre data-py data-run>def puissance(x, n=2):
     return x ** n
 
-# Jeu de tests
-assert puissance(3) == 9
-assert puissance(2, 5) == 32
-assert puissance(n=3, x=2) == 8</pre><p><b>Règles :</b> les paramètres avec valeur par défaut se placent <em>après</em> les autres (sinon SyntaxError) ; la valeur par défaut est évaluée <em>une seule fois</em>, à la définition.</p>`,
-  q:"Avec def f(a, b=10, c=100): return a + b + c, que vaut f(1, c=5) ?",
-  a:"16 : a = 1, b garde sa valeur par défaut 10, et c = 5."},
+print(puissance(3))          # n vaut 2
+print(puissance(2, 5))       # n vaut 5
+print(puissance(n=3, x=2))   # arguments nommés</pre><p><b>Règle :</b> les paramètres avec valeur par défaut s'écrivent <em>après</em> les autres.</p>`,
+  q:"Avec def f(x, y=3): return x + y, que vaut f(2) ? et f(2, 10) ?",
+  a:"f(2) = 5, car y prend sa valeur par défaut 3 ; f(2, 10) = 12."},
  {kind:"Exemple déroulé", title:"Qui reçoit quelle valeur ?", bind:true,
   body:`<pre data-py>def puissance(x, n=2):
     return x ** n</pre><p class="cap">Faites prédire chaque ligne avant de la révéler.</p><div class="scroll"><table class="bind"><thead><tr><th>Appel</th><th>x</th><th>n</th><th>Résultat</th></tr></thead><tbody id="bnd"></tbody></table></div><div class="row"><button class="ok" id="bNext">Révéler l'appel suivant</button><button id="bReset">Recommencer</button></div>`,
   q:"Pourquoi l'appel puissance(n=3) échoue-t-il ?",
-  a:"x n'a pas de valeur par défaut et n'est pas fourni : TypeError, « missing 1 required positional argument: 'x' »."},
- {kind:"Assertions", title:"Vérifier une précondition",
-  body:`<div class="box"><b class="t">Définition</b>L'instruction <code>assert condition, "message"</code> ne fait rien si la condition est vraie ; sinon elle <em>arrête le programme</em> en levant AssertionError avec le message.</div><pre data-py>def racine_entiere(n):
-    """Plus grand entier r tel que r*r <= n, pour n >= 0."""
-    assert isinstance(n, int) and n >= 0, "n doit être un entier positif"
-    r = 0
-    while (r + 1) * (r + 1) <= n:
-        r = r + 1
-    return r
+  a:"x n'a pas de valeur par défaut et n'est pas fourni : Python lève une TypeError (argument x manquant)."},
+ {kind:"Assertions", title:"Vérifier avant de calculer",
+  body:`<div class="box"><b class="t">À retenir</b><code>assert condition, "message"</code> ne fait <em>rien</em> si la condition est vraie. Sinon, le programme <em>s'arrête</em> avec AssertionError et le message.</div><pre data-py data-run>def diviser(a, b):
+    assert b != 0, "division par zéro interdite"
+    return a / b
 
-# Jeu de tests
-assert racine_entiere(0) == 0
-assert racine_entiere(15) == 3
-assert racine_entiere(16) == 4</pre><p>Deux usages : vérifier les <em>préconditions</em>, et écrire les <em>jeux de tests</em>. Complexité : O(√n) tours de boucle.</p>`,
-  q:"Que se passe-t-il lors de l'appel racine_entiere(-4) ?",
-  a:"AssertionError: n doit être un entier positif. L'exécution s'arrête avant la boucle."},
- {kind:"Modules", title:"Réutiliser du code : les modules",
-  body:`<div class="box"><b class="t">Définition</b>Un <em>module</em> est un fichier .py qui regroupe des définitions (fonctions, constantes) réutilisables. On le charge avec <code>import</code>.</div><div class="cols"><div><pre data-py>import math
-math.sqrt(2)          # 1.4142135623730951
+print(diviser(10, 4))
+print(diviser(1, 0))</pre><p>On s'en sert aussi pour <em>tester</em> ses fonctions : <code>assert diviser(10, 4) == 2.5</code></p>`,
+  pred:[["diviser(10, 4)","2.5"],["diviser(9, 3)","3.0"],["diviser(1, 0)","AssertionError: division par zéro interdite",1]],
+  q:"Que se passe-t-il si on écrit assert 2 + 2 == 4 ?",
+  a:"Rien du tout : la condition est vraie, le programme continue."},
+ {kind:"Modules", title:"Utiliser un module",
+  body:`<div class="box"><b class="t">À retenir</b>Un <em>module</em> est un fichier de fonctions déjà écrites. On le charge avec <code>import</code>, puis on écrit <code>module.fonction(...)</code>.</div><div class="cols"><div><pre data-py data-run>import math
+print(math.sqrt(16))
+print(math.pi)
 
-from math import pi, floor
-floor(pi)             # 3
-
-import random as rd
-rd.randint(1, 6)      # entier de 1 à 6 inclus</pre></div><div><p class="cap">Son propre module</p><pre data-py># fichier outils.py
-def moyenne(a, b):
-    return (a + b) / 2
-
-# autre fichier, même dossier
-import outils
-outils.moyenne(4, 6)  # 5.0</pre></div></div>`,
+from math import sqrt
+print(sqrt(25))</pre></div><div><pre data-py data-run>import random
+print(random.randint(1, 6))   # un dé</pre><p class="cap">Exécutez plusieurs fois : le résultat change.</p></div></div>`,
+  pred:[["math.sqrt(16)","4.0"],["math.floor(3.7)","3"],["sqrt(25) après from math import sqrt","5.0"],["sqrt(25) après import math seulement","NameError : il faut écrire math.sqrt",1]],
   q:"Après import math, pourquoi sqrt(9) provoque-t-il une erreur ?",
-  a:"NameError : le nom sqrt n'est pas défini directement. Il faut écrire math.sqrt(9), ou importer avec from math import sqrt."},
- {kind:"Fonctions anonymes", title:"Le mot-clé lambda",
-  body:`<div class="box"><b class="t">Définition</b><code>lambda paramètres: expression</code> définit une fonction <em>anonyme</em> dont le corps est <em>une seule expression</em> : pas d'instruction, pas de return.</div><pre data-py>carre = lambda x: x * x            # équivaut à def carre(x): return x * x
+  a:"NameError : le nom sqrt n'est pas connu seul. Il faut écrire math.sqrt(9), ou importer avec from math import sqrt."},
+ {kind:"Fonctions anonymes", title:"lambda : une fonction en une ligne",
+  body:`<div class="box"><b class="t">À retenir</b><code>lambda x: expression</code> fabrique une petite fonction <em>sans nom</em> qui renvoie l'expression. Pas de return, une seule expression.</div><div class="cols"><div><p class="cap">Avec def</p><pre data-py>def carre(x):
+    return x * x</pre></div><div><p class="cap">Avec lambda : la même chose</p><pre data-py>carre = lambda x: x * x</pre></div></div><pre data-py data-run>carre = lambda x: x * x
+somme = lambda a, b: a + b
+est_pair = lambda n: n % 2 == 0
 
-def appliquer(f, L):
-    """Renvoie la liste des f(x) pour x dans L."""
-    return [f(x) for x in L]
-
-appliquer(lambda x: x * x, [1, 2, 3])   # [1, 4, 9]
-
-def derivee(f, h=1e-6):
-    """Fonction qui approche f' par un taux d'accroissement."""
-    return lambda x: (f(x + h) - f(x)) / h
-
-derivee(lambda x: x ** 2)(3)           # 6.000001000927568</pre><p>Usage typique : passer une petite fonction <em>en argument</em> à une autre fonction.</p>`,
-  q:"Écrire une fonction anonyme qui renvoie le maximum de deux nombres.",
-  a:"lambda a, b: a if a >= b else b. L'expression conditionnelle est une seule expression, donc elle est autorisée dans une lambda."},
+print(carre(5), somme(2, 3), est_pair(7))</pre>`,
+  pred:[["carre(5)","25"],["somme(2, 3)","5"],["est_pair(7)","False"],["(lambda x: x + 1)(4)","5"]],
+  q:"Écrire une lambda qui calcule le prix TTC (TVA 20 %) d'un prix HT.",
+  a:"ttc = lambda prix: prix * 1.2   — par exemple ttc(100) vaut 120.0."},
  {kind:"Fonctions imbriquées", title:"Une fonction dans une fonction",
-  body:`<div class="box"><b class="t">Définition</b>Une fonction peut être définie dans le corps d'une autre. Elle est <em>locale</em> : invisible hors de la fonction englobante, mais elle peut <em>lire</em> les variables de celle-ci.</div><div class="cols"><div><pre data-py>def distance_max(points):
-    """Plus grande distance entre deux points."""
-    def dist(p, q):        # fonction auxiliaire locale
-        return ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2) ** 0.5
-    n = len(points)
-    dmax = 0
-    for i in range(n):
-        for j in range(i + 1, n):
-            dmax = max(dmax, dist(points[i], points[j]))
-    return dmax
+  body:`<div class="box"><b class="t">À retenir</b>On peut définir une fonction <em>à l'intérieur</em> d'une autre. Elle sert d'outil local : on ne peut pas l'appeler depuis l'extérieur.</div><pre data-py data-run>def aire_cadre(ext, inte):
+    """Aire d'un cadre carré : grand carré moins petit carré."""
+    def aire_carre(c):          # fonction locale
+        return c * c
+    return aire_carre(ext) - aire_carre(inte)
 
-assert distance_max([(0, 0), (3, 4), (1, 1)]) == 5.0</pre></div><div><pre data-py>def multiplicateur(k):
-    def fois(x):
-        return k * x       # lit k, variable englobante
-    return fois
-
-triple = multiplicateur(3)
-assert triple(5) == 15</pre><p>Complexité de distance_max : n(n − 1)/2 appels à dist, soit <em>O(n²)</em> en temps et O(1) en espace supplémentaire.</p></div></div>`,
-  q:"Après l'exécution de distance_max(...), peut-on appeler dist((0, 0), (1, 1)) depuis le programme principal ?",
-  a:"Non : NameError. dist est locale à distance_max et n'existe que pendant son exécution."},
+print(aire_cadre(5, 3))</pre>`,
+  pred:[["aire_cadre(5, 3)","16  (25 − 9)"],["aire_cadre(4, 4)","0"],["aire_carre(2), appelée hors de aire_cadre","NameError : aire_carre est locale",1]],
+  q:"Pourquoi aire_carre n'est-elle pas utilisable dans le programme principal ?",
+  a:"Elle est définie dans aire_cadre : elle n'existe que pendant l'exécution de aire_cadre (NameError à l'extérieur)."},
  {kind:"Erreurs classiques", title:"Les pièges à éviter",
-  body:`<ul><li>Confondre <code>print</code> et <code>return</code> : une fonction qui affiche renvoie None, et <code>f(2) + 1</code> provoque TypeError.</li><li>Oublier les parenthèses : <code>f</code> désigne la fonction, <code>f()</code> l'appelle.</li><li>Une valeur par défaut <em>mutable</em> : <code>def ajoute(x, L=[])</code> partage la même liste entre tous les appels. Remède : <code>L=None</code>, puis créer la liste dans le corps.</li><li><code>def f(a=1, b)</code> : SyntaxError, le paramètre sans défaut doit venir avant.</li><li><code>lambda x: return x</code> : SyntaxError, une lambda ne contient qu'une expression.</li><li>Utiliser <code>assert</code> pour contrôler une saisie de l'utilisateur : c'est un outil de vérification pour le programmeur.</li></ul>`,
-  q:"Avec def ajoute(x, L=[]): L.append(x); return L, que renvoie ajoute(3) après ajoute(1) et ajoute(2) ?",
-  a:"[1, 2, 3] : la liste par défaut est créée une seule fois, à la définition, puis partagée entre les appels."},
- {kind:"Exercices", title:"Du plus simple au niveau concours",
-  body:`<ul><li><b>Application.</b> Écrire volume_cylindre(r, h=1) avec math.pi, protégée par des assertions (r ≥ 0, h ≥ 0). Donner un jeu de tests.</li><li><b>Approfondissement.</b> Écrire compose(f, g) qui renvoie la fonction x ↦ f(g(x)), une fois avec lambda, une fois avec une fonction imbriquée.</li><li><b>Type concours.</b> Écrire integrale(f, a, b, n=100) par la méthode des rectangles à gauche, avec les assertions a &lt; b et n &gt; 0. La tester sur lambda x: x ** 2 entre 0 et 1, donner sa complexité, puis observer l'erreur quand n est multiplié par 10.</li></ul>`,
-  q:"Que vaut compose(lambda x: x + 1, lambda x: 2 * x)(5) ?",
-  a:"11 : on calcule d'abord g(5) = 10, puis f(10) = 11."}
+  body:`<div class="traps"><div><code>print</code> au lieu de <code>return</code><span>la fonction affiche, mais renvoie None</span></div><div><code>f</code> au lieu de <code>f()</code><span>sans parenthèses, la fonction n'est pas appelée</span></div><div><code>def f(a=1, b):</code><span>SyntaxError : le paramètre sans défaut d'abord</span></div><div><code>lambda x: return x</code><span>SyntaxError : pas de return dans une lambda</span></div><div><code>import math</code> puis <code>sqrt(2)</code><span>NameError : écrire math.sqrt(2)</span></div><div><code>def ajoute(x, L=[])</code><span>la même liste est partagée entre les appels</span></div></div><pre data-py data-run>def ajoute(x, L=[]):
+    L.append(x)
+    return L
+
+print(ajoute(1))
+print(ajoute(2))   # surprise !</pre>`,
+  q:"Pourquoi le deuxième appel ajoute(2) affiche-t-il [1, 2] ?",
+  a:"La liste par défaut est créée une seule fois, quand on définit la fonction, puis réutilisée à chaque appel. Remède : L=None, puis créer la liste dans le corps."},
+ {kind:"Quiz éclair", title:"À vous de jouer !", quiz:true,
+  body:`<div class="quiz" id="quiz"></div>`,
+  q:"Quelle notion du jour vous semble la plus délicate ?",
+  a:"Réponse libre : reprendre au tableau la notion la plus citée, avec un nouvel exemple."},
+ {kind:"Exercices", title:"Pour s'entraîner",
+  body:`<div class="ex"><div><b>Application</b>Écrire aire_rectangle(longueur, largeur=1) avec deux assertions (longueur ≥ 0, largeur ≥ 0). Tester : aire_rectangle(3, 2) == 6 et aire_rectangle(5) == 5.</div><div><b>Approfondissement</b>Avec le module math, écrire hypotenuse(a, b) qui renvoie √(a² + b²). Définir carre = lambda x: x * x et l'utiliser. Tester : hypotenuse(3, 4) == 5.0.</div><div><b>Type concours</b>Écrire mention(notes) qui contient une fonction imbriquée moyenne(L) et une assertion « liste non vide ». Elle renvoie « Très bien » (≥ 16), « Bien » (≥ 14), « Assez bien » (≥ 12), « Passable » (≥ 10) ou « Insuffisant ». Tester : mention([15, 13, 16]) == "Bien".</div></div>`,
+  q:"Combien d'assertions faut-il au minimum dans aire_rectangle ?",
+  a:"Deux : assert longueur >= 0 et assert largeur >= 0 (on peut aussi les réunir en une seule avec and)."}
+];
+
+const QUIZ = [
+ {q:"Que renvoie une fonction qui n'a pas de return ?", o:["0","None","Une erreur","La dernière valeur calculée"], c:1, e:"Sans return, Python renvoie None."},
+ {q:"def f(x, y=3): return x + y\nQue vaut f(2) ?", o:["2","3","5","Erreur"], c:2, e:"y prend sa valeur par défaut 3 : 2 + 3 = 5."},
+ {q:"Laquelle de ces lignes est correcte ?", o:["lambda x: return x + 1","lambda x: x + 1","lambda(x): x + 1","def lambda x: x + 1"], c:1, e:"Une lambda contient seulement une expression, sans return ni parenthèses."},
+ {q:"Après import math, comment calculer √2 ?", o:["sqrt(2)","math.sqrt(2)","math(sqrt(2))","import sqrt(2)"], c:1, e:"Avec import math, on préfixe : math.sqrt(2)."},
+ {q:"Que fait assert 2 + 2 == 5 ?", o:["Rien","Affiche False","Lève AssertionError","Renvoie False"], c:2, e:"La condition est fausse : le programme s'arrête avec AssertionError."}
 ];
 
 const $ = s => document.querySelector(s);
@@ -348,11 +372,13 @@ function go(i){
   if (!st.seen.includes(st.step)) st.seen.push(st.step);
   save(); const s = STEPS[st.step];
   $("#kind").textContent = s.kind; $("#title").textContent = s.title; $("#body").innerHTML = s.body;
-  for (const p of $("#body").querySelectorAll("pre[data-py]")) p.innerHTML = hl(p.textContent);
+  for (const p of [...$("#body").querySelectorAll("pre[data-py]")]) decorate(p);
   $("#q").innerHTML = `<b>Question</b>${esc(s.q)}`; $("#ans").textContent = s.a; $("#ans").classList.remove("show"); $("#rev").textContent = "Révéler";
   $("#prev").disabled = st.step === 0; $("#next").disabled = st.step === STEPS.length-1;
   $(".slate").scrollTop = 0; renderDots();
-  if (s.bind) initBind();
+  if (s.bind) initBind(); if (s.pred) initPred(s.pred); if (s.quiz) initQuiz();
+  const sl = $(".slate"); sl.classList.remove("enter"); void sl.offsetWidth; sl.classList.add("enter");
+  $("#progbar").style.width = ((st.step + 1) / STEPS.length * 100) + "%";
 }
 function reveal(){ const a = $("#ans"); a.classList.toggle("show"); $("#rev").textContent = a.classList.contains("show") ? "Masquer" : "Révéler"; }
 
@@ -367,6 +393,65 @@ function initBind(){ bk = 0; drawBind(); $("#bNext").onclick = () => { if (bk < 
 function drawBind(){
   $("#bnd").innerHTML = CALLS.map((c, i) => { const v = i < bk; return `<tr class="${v ? 'on' : ''} ${v && c[4] ? 'err' : ''}"><td><code>${esc(c[0])}</code></td>${[c[1], c[2], c[3]].map(x => `<td>${v ? esc(x) : '?'}</td>`).join("")}</tr>`; }).join("");
   $("#bNext").disabled = bk >= CALLS.length;
+}
+
+/* ---- prédire puis révéler ---- */
+let pv = new Set();
+function initPred(rows){ pv = new Set(); const w = document.createElement("div"); w.className = "pred";
+  w.innerHTML = `<p class="cap">Prédire, puis toucher pour révéler</p>` + rows.map((r, i) => `<button class="pr" data-i="${i}"><code>${esc(r[0])}</code><span class="arrow">→</span><span class="res">?</span></button>`).join("");
+  $("#body").appendChild(w); w.onclick = e => { const b = e.target.closest(".pr"); if (b) showPred(+b.dataset.i); }; }
+function showPred(i){ const r = STEPS[st.step].pred[i], b = document.querySelector(`.pr[data-i="${i}"]`); if (!b || pv.has(i)) return; pv.add(i);
+  b.classList.add("on"); if (r[2]) b.classList.add("err"); b.querySelector(".res").textContent = r[1]; }
+function predNext(){ const n = STEPS[st.step].pred.length; for (let i = 0; i < n; i++) if (!pv.has(i)) return showPred(i); }
+
+/* ---- quiz éclair ---- */
+let qi = 0, qa = false, qscore = 0;
+function initQuiz(){ qi = 0; qa = false; qscore = 0; drawQuiz(); }
+function drawQuiz(){ const z = QUIZ[qi];
+  $("#quiz").innerHTML = `<p class="qn">Question ${qi+1} / ${QUIZ.length}</p><h4>${esc(z.q).replace(/\n/g, "<br>")}</h4><div class="opts">${z.o.map((o, i) => `<button data-o="${i}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div><p class="fb" id="fb"></p><div class="row"><button class="ok" id="qNext" hidden>${qi < QUIZ.length-1 ? "Question suivante" : "Voir le bilan"}</button></div>`;
+  $("#quiz .opts").onclick = e => { const b = e.target.closest("button"); if (b && !qa) answerQuiz(+b.dataset.o); };
+  $("#qNext").onclick = quizNext; }
+function answerQuiz(k){ const z = QUIZ[qi]; qa = true; if (k === z.c) qscore++;
+  document.querySelectorAll("#quiz .opts button").forEach((b, i) => { if (i === z.c) b.classList.add("good"); else if (i === k) b.classList.add("bad"); else b.classList.add("dim"); });
+  const fb = $("#fb"); fb.className = "fb " + (k === z.c ? "yes" : "no"); fb.textContent = (k === z.c ? "Bravo ! " : "Pas tout à fait. ") + z.e; $("#qNext").hidden = false; }
+function quizNext(){ if (qi < QUIZ.length-1){ qi++; qa = false; drawQuiz(); return; }
+  $("#quiz").innerHTML = `<div class="done"><span class="chalk">${qscore} / ${QUIZ.length}</span><p>bonnes réponses pour la classe</p><button id="qAgain">Recommencer le quiz</button></div>`; $("#qAgain").onclick = initQuiz; qi = QUIZ.length; }
+function quizForward(){ if (qi >= QUIZ.length) return false; if (!qa){ answerQuiz(QUIZ[qi].c); qscore--; return true; } quizNext(); return true; }
+
+/* ---- code exécutable (Python dans le navigateur) ---- */
+const PYV = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+let pyP = null;
+function loadPy(){ if (!pyP) pyP = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = PYV + "pyodide.js";
+    sc.onload = () => window.loadPyodide({indexURL: PYV}).then(py => { py.runPython(RUNNER); res(py); }, rej); sc.onerror = () => rej(new Error("réseau")); document.head.appendChild(sc); })
+    .catch(e => { pyP = null; throw e; });
+  return pyP; }
+const RUNNER = `import ast
+def _run(src):
+    g = {"__name__": "__main__"}
+    try:
+        tree = ast.parse(src)
+        last = None
+        if tree.body and isinstance(tree.body[-1], ast.Expr):
+            last = ast.Expression(tree.body.pop().value)
+        exec(compile(tree, "<cours>", "exec"), g)
+        if last is not None:
+            v = eval(compile(last, "<cours>", "eval"), g)
+            if v is not None:
+                print(repr(v))
+    except Exception as e:
+        print("⚠ " + type(e).__name__ + ": " + str(e))`;
+function decorate(pre){ const src = pre.textContent; pre.innerHTML = hl(src); if (!pre.hasAttribute("data-run")) return;
+  const w = document.createElement("div"); w.className = "code"; pre.replaceWith(w);
+  w.innerHTML = `<div class="bar"><span>Python</span><button class="edit">Modifier</button><button class="run">▶ Exécuter</button></div>`;
+  w.appendChild(pre); const out = document.createElement("div"); out.className = "out"; out.hidden = true; w.appendChild(out);
+  let ta = null;
+  w.querySelector(".edit").onclick = e => { if (ta){ pre.innerHTML = hl(ta.value); ta.replaceWith(pre); ta = null; e.target.textContent = "Modifier"; return; }
+    ta = document.createElement("textarea"); ta.value = pre.textContent; ta.spellcheck = false; ta.rows = Math.max(4, ta.value.split("\n").length + 1); pre.replaceWith(ta); ta.focus(); e.target.textContent = "Terminer"; };
+  w.querySelector(".run").onclick = async () => { const code = ta ? ta.value : pre.textContent; out.hidden = false; out.className = "out wait"; out.textContent = "Chargement de Python… (quelques secondes la première fois)";
+    try { const py = await loadPy(); const buf = []; py.setStdout({batched: t => buf.push(t)}); py.setStderr({batched: t => buf.push(t)});
+      py.globals.set("_src", code); py.runPython("_run(_src)"); const t = buf.join("\n");
+      out.className = "out" + (t.includes("⚠") ? " err" : ""); out.textContent = t || "(rien n'est affiché)"; }
+    catch(e){ out.className = "out err"; out.textContent = "Python n'a pas pu se charger : il faut une connexion internet."; } };
 }
 
 /* ---- tirage ---- */
@@ -419,8 +504,8 @@ const CHIPS = [
  ["Exercice type CNC", "Propose un court exercice de niveau concours (CNC) sur cette notion : énoncé seul, en 2 ou 3 questions progressives."]
 ];
 $("#chips").innerHTML = CHIPS.map((c,i) => `<button data-c="${i}">${c[0]}</button>`).join("");
-const SYS = `Tu es l'assistant pédagogique d'un professeur d'informatique de CPGE (MPSI, Maroc, préparation au CNC), pendant un cours projeté au tableau devant la classe. Chapitre : Fonctions (suite) — appel d'une fonction, arguments par défaut, assertions, notion de module, fonctions anonymes lambda, fonctions imbriquées. Les élèves ne connaissent pas encore la récursivité ni la programmation orientée objet.
-Règles : réponds en français, brièvement (120 mots au plus), avec des phrases lisibles de loin. Pas de Markdown (ni **, ni #) ; des tirets en début de ligne sont permis. Le code éventuel est du Python 3 simple, sans bibliothèque, placé entre \`\`\` et \`\`\`. Rigueur : définitions exactes, complexités justes. Si tu dépasses le programme de première année, écris « (hors-programme) ».
+const SYS = `Tu es l'assistant pédagogique d'un professeur d'informatique de CPGE (MPSI, Maroc, préparation au CNC), pendant un cours projeté au tableau devant la classe. Chapitre : Fonctions (suite) — appel d'une fonction, arguments par défaut, assertions, notion de module, fonctions anonymes lambda, fonctions imbriquées. Public : élèves de PREMIÈRE année de CPGE, débutants en Python. Exemples très simples et concrets, pas d'analyse de complexité, pas de notions avancées. Les élèves ne connaissent pas encore la récursivité.
+Règles : réponds en français, brièvement (120 mots au plus), avec des phrases lisibles de loin. Pas de Markdown (ni **, ni #) ; des tirets en début de ligne sont permis. Le code éventuel est du Python 3 simple, sans bibliothèque, placé entre \`\`\` et \`\`\`. Rigueur : définitions exactes. Si tu dépasses le programme de première année, écris « (hors-programme) ».
 Les élèves sont désignés uniquement par leur numéro : n'invente jamais de nom.
 Outils : tirer_eleve (désigne un élève au hasard, sans répétition dans le tour), lancer_chrono (temps de réflexion en secondes), aller_a_etape (affiche l'étape numéro 1 à ${STEPS.length}). Utilise-les quand le professeur le demande ou quand c'est naturel.`;
 const TOOLS = [
@@ -495,6 +580,9 @@ const drawOpen = () => $("#ovDraw").classList.contains("show");
 function forward(){
   if (drawOpen()) return $("#pt").click();                                  // › pendant un tirage : +1 point
   if (STEPS[st.step].bind && bk < CALLS.length){ bk++; return drawBind(); }  // révèle l'appel suivant
+  const cs = STEPS[st.step];
+  if (cs.pred && pv.size < cs.pred.length) return predNext();             // révèle la prédiction suivante
+  if (cs.quiz && quizForward()) return;                                    // quiz : réponse puis question suivante
   if (!$("#ans").classList.contains("show")) return reveal();               // 1er appui : révèle la réponse
   go(st.step+1);                                                            // 2e appui : étape suivante
 }
@@ -520,7 +608,7 @@ $("#mTab").onclick = () => { const m = $(".main"), on = m.classList.toggle("ia")
 { let x0 = null, y0 = 0; const sl = $(".board");
   sl.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
   sl.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest("pre,.scroll")) (dx < 0 ? forward : backward)(); }, {passive:true}); }
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest("pre,.scroll,textarea,.code")) (dx < 0 ? forward : backward)(); }, {passive:true}); }
 go(st.step);
 }
 </script>
