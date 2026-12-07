@@ -78,6 +78,11 @@ public class MainActivity extends Activity {
     /** Fonctions appelables depuis la page d'accueil (window.Android). */
     public class Pont {
         @JavascriptInterface
+        public void ouvrirTelecommande() {
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, RemoteActivity.class)));
+        }
+
+        @JavascriptInterface
         public void ouvrirFichier() {
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);

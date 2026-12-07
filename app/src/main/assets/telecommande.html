@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Télécommande</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121816;--board:#1d2723;--b2:#24302b;--line:#3a4a43;--ink:#ecebe3;--dim:#a9b3ad;--chalk:#f3d36b;--pink:#f08ea6;--ok:#a6dba0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;display:flex;flex-direction:column;padding:16px 14px 18px;gap:12px;user-select:none}
+header{display:flex;align-items:center;gap:10px}
+h1{margin:0;font:700 36px/1 Caveat,cursive;color:var(--chalk);margin-right:auto}
+.st{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--dim);padding:6px 12px;border:1px solid var(--line);border-radius:999px;max-width:62%}
+.st i{width:10px;height:10px;border-radius:50%;background:var(--dim);flex:none}
+.st span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st.ok{color:var(--ok);border-color:#a6dba066}.st.ok i{background:var(--ok);box-shadow:0 0 0 4px #a6dba033}
+.st.err{color:var(--pink);border-color:#f08ea666}.st.err i{background:var(--pink)}
+details{background:var(--board);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}
+summary::after{content:"▾";margin-left:auto;color:var(--dim)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.tabs button.on{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+.panel{display:none;padding-bottom:10px}.panel.on{display:block}
+.panel p{margin:6px 0;color:var(--dim);font-size:14.5px}
+.panel b{color:var(--ink)}
+.line{display:flex;gap:8px;margin-top:8px}
+input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0f1513;color:var(--ink);padding:0 12px;font-size:16px}
+button{font:inherit;color:var(--ink);background:var(--b2);border:1px solid var(--line);border-radius:14px;min-height:46px;padding:0 14px}
+button:active{transform:scale(.97)}
+.dev{display:grid;gap:6px;margin-top:8px}
+.pad{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:2.2fr 1fr 1fr 1fr;gap:10px;min-height:440px}
+.pad button{font-size:19px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pad small{font-size:12.5px;color:var(--dim);font-weight:400}
+.next{grid-column:1/-1;background:var(--chalk)!important;color:#1d2723!important;border:0!important;font-weight:700;font-size:34px!important}
+.next small{color:#3d3a26!important}
+.draw{background:var(--pink)!important;color:#2a1219!important;border:0!important;font-weight:700}
+.draw small{color:#5b2a36!important}
+.hint{text-align:center;font-size:13px;color:var(--dim);margin:0}
+</style>
+</head>
+<body>
+<header><h1>Télécommande</h1><div class="st" id="st"><i></i><span>non connecté</span></div></header>
+
+<details id="cnx" open>
+  <summary>Connexion au PC</summary>
+  <div class="tabs"><button id="tWifi">Wi-Fi</button><button id="tBt">Bluetooth</button></div>
+  <div class="panel" id="pWifi">
+    <p>1. Sur le PC, ouvrez <b>TelecommandeCours.exe</b>.<br>2. Téléphone et PC sur le <b>même Wi-Fi</b> (ou partage de connexion du téléphone).</p>
+    <div class="line"><button id="find" style="flex:1">Chercher le PC</button></div>
+    <div class="line"><input id="ip" inputmode="decimal" placeholder="ou adresse affichée sur le PC, ex. 192.168.1.20"><button id="go">OK</button></div>
+  </div>
+  <div class="panel" id="pBt">
+    <p>Le téléphone devient un <b>clavier Bluetooth</b> : rien à installer sur le PC.</p>
+    <div class="line"><button id="btOn" style="flex:1">1. Activer le mode clavier</button></div>
+    <div class="line"><button id="btVis" style="flex:1">2. Rendre le téléphone visible</button></div>
+    <p>3. Sur le PC : <b>Paramètres › Bluetooth › Ajouter un appareil</b>, puis choisir ce téléphone. Déjà appairé ? Touchez le PC ci-dessous.</p>
+    <div class="dev" id="dev"></div>
+  </div>
+</details>
+
+<div class="pad">
+  <button class="next" data-a="next">Suivant ›<small>réponse, puis étape suivante</small></button>
+  <button data-a="prev">‹ Retour</button>
+  <button data-a="reveal">Révéler<small>la réponse</small></button>
+  <button class="draw" data-a="draw">Qui répond ?<small>tirage au sort</small></button>
+  <button data-a="chrono">Chrono<small>1 minute</small></button>
+  <button data-a="full">Plein écran</button>
+  <button data-a="esc">Fermer<small>Échap</small></button>
+</div>
+<p class="hint">Touches de volume : <b>−</b> suivant · <b>+</b> retour</p>
+
+<script>
+{
+const R = window.Remote, $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+window.onStatus = (type, msg) => { const s = $("#st"); s.className = "st " + type; s.lastElementChild.textContent = msg;
+  if (type === "ok") $("#cnx").open = false; };
+window.onFound = (ip) => { $("#ip").value = ip; };
+window.onBtReady = () => listDevices();
+function setMode(m){ $("#tWifi").classList.toggle("on", m === "wifi"); $("#tBt").classList.toggle("on", m === "bluetooth");
+  $("#pWifi").classList.toggle("on", m === "wifi"); $("#pBt").classList.toggle("on", m === "bluetooth"); if (R) R.choisirMode(m); }
+function listDevices(){ if (!R) return; let l = []; try { l = JSON.parse(R.appareilsAppaires()); } catch(e) {}
+  $("#dev").innerHTML = l.map(d => `<button data-ad="${esc(d.adresse)}">${esc(d.nom)}</button>`).join("") || "<p>Aucun appareil appairé pour l'instant.</p>"; }
+$("#dev").onclick = e => { const b = e.target.closest("button"); if (b && R) R.connecterAppareil(b.dataset.ad); };
+$("#tWifi").onclick = () => setMode("wifi"); $("#tBt").onclick = () => setMode("bluetooth");
+$("#find").onclick = () => R && R.chercherPc();
+$("#go").onclick = () => R && R.connecterWifi($("#ip").value);
+$("#btOn").onclick = () => R && R.activerBluetooth();
+$("#btVis").onclick = () => R && R.rendreVisible();
+document.querySelector(".pad").onclick = e => { const b = e.target.closest("button"); if (b && R) R.envoyer(b.dataset.a); };
+if (R){ $("#ip").value = R.ipEnregistree(); setMode(R.modeEnregistre()); if (R.modeEnregistre() === "wifi" && R.ipEnregistree()) R.connecterWifi(R.ipEnregistree()); }
+else { setMode("wifi"); onStatus("err", "À ouvrir dans l'application"); }
+}
+</script>
+</body>
+</html>
