@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Télécommande</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#121816;--board:#1d2723;--b2:#24302b;--line:#3a4a43;--ink:#ecebe3;--dim:#a9b3ad;--chalk:#f3d36b;--pink:#f08ea6;--ok:#a6dba0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -37,6 +37,20 @@ button:active{transform:scale(.97)}
 .next small{color:#3d3a26!important}
 .draw{background:var(--pink)!important;color:#2a1219!important;border:0!important;font-weight:700}
 .draw small{color:#5b2a36!important}
+.view{display:none;flex:1;flex-direction:column;gap:10px;min-height:0}.view.on{display:flex}
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--board);border:1px solid var(--line);border-radius:18px;padding:5px}
+.tabbar button{border:0;background:none;min-height:48px;font-weight:700;color:var(--dim);border-radius:14px}
+.tabbar button.on{background:var(--chalk);color:#1d2723}
+.touch{flex:1;min-height:300px;border-radius:22px;background:radial-gradient(120% 90% at 30% 0%,#26332d,#1a231f);border:1px solid var(--line);box-shadow:inset 0 0 0 6px #2c2620;touch-action:none;position:relative;display:grid;place-items:center;color:#a9b3ad66;font-size:14px;text-align:center;padding:20px}
+.touch.drag{box-shadow:inset 0 0 0 6px var(--pink)}
+.mbtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mbtn button{min-height:62px;font-weight:700}
+.mbtn .hold.on{background:var(--pink);color:#2a1219;border-color:var(--pink)}
+.sens{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}.sens input{flex:1;min-height:0;padding:0;accent-color:var(--chalk)}
+textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--line);background:#0f1513;color:var(--ink);padding:12px;font:16px/1.4 "JetBrains Mono",monospace;resize:none}
+.send{display:grid;grid-template-columns:1fr 1fr;gap:8px}.send button{min-height:54px;font-weight:700}
+.send .go{background:var(--chalk);color:#1d2723;border:0}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{min-height:52px;font-size:15px}
 .hint{text-align:center;font-size:13px;color:var(--dim);margin:0}
 </style>
 </head>
@@ -60,6 +74,7 @@ button:active{transform:scale(.97)}
   </div>
 </details>
 
+<section class="view on" id="vCours">
 <div class="pad">
   <button class="next" data-a="next">Suivant ›<small>réponse, puis étape suivante</small></button>
   <button data-a="prev">‹ Retour</button>
@@ -70,6 +85,25 @@ button:active{transform:scale(.97)}
   <button data-a="esc">Fermer<small>Échap</small></button>
 </div>
 <p class="hint">Touches de volume : <b>−</b> suivant · <b>+</b> retour</p>
+</section>
+
+<section class="view" id="vSouris">
+  <div class="touch" id="touch">Glissez 1 doigt : déplacer · Toucher : clic<br>Toucher à 2 doigts : clic droit · Glisser à 2 doigts : défiler</div>
+  <div class="mbtn"><button data-c="left">Clic</button><button class="hold" id="hold">Maintenir</button><button data-c="right">Clic droit</button></div>
+  <div class="sens">Vitesse<input type="range" id="sens" min="0.6" max="3" step="0.1" value="1.4"></div>
+</section>
+
+<section class="view" id="vClavier">
+  <textarea id="txt" placeholder="Tapez ici (texte, code Python…), puis Envoyer" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+  <div class="send"><button id="sendT">Envoyer</button><button class="go" id="sendE">Envoyer + Entrée</button></div>
+  <div class="keys">
+    <button data-k="backspace">⌫ Effacer</button><button data-k="enter">⏎ Entrée</button><button data-k="tab">Tab</button><button data-k="esc">Échap</button>
+    <button data-k="left">←</button><button data-k="up">↑</button><button data-k="down">↓</button><button data-k="right">→</button>
+    <button data-k="undo">Annuler</button><button data-k="copy">Copier</button><button data-k="paste">Coller</button><button data-k="all">Tout</button>
+  </div>
+</section>
+
+<nav class="tabbar"><button class="on" data-v="vCours">Cours</button><button data-v="vSouris">Souris</button><button data-v="vClavier">Clavier</button></nav>
 
 <script>
 {
@@ -90,6 +124,34 @@ $("#go").onclick = () => R && R.connecterWifi($("#ip").value);
 $("#btOn").onclick = () => R && R.activerBluetooth();
 $("#btVis").onclick = () => R && R.rendreVisible();
 document.querySelector(".pad").onclick = e => { const b = e.target.closest("button"); if (b && R) R.envoyer(b.dataset.a); };
+/* onglets */
+document.querySelector(".tabbar").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll(".tabbar button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === b.dataset.v));
+  if (b.dataset.v !== "vCours") $("#cnx").open = false; };
+
+/* pavé tactile */
+{ const t = $("#touch"); let last = null, start = 0, moved = 0, maxT = 0, ax = 0, ay = 0, aw = 0;
+  const sens = () => +$("#sens").value;
+  const pt = e => { const a = e.touches; let x = 0, y = 0; for (const p of a) { x += p.clientX; y += p.clientY; } return {x: x / a.length, y: y / a.length, n: a.length}; };
+  t.addEventListener("touchstart", e => { e.preventDefault(); const p = pt(e); if (!last || e.touches.length === 1) { start = Date.now(); moved = 0; maxT = 0; } maxT = Math.max(maxT, p.n); last = p; }, {passive:false});
+  t.addEventListener("touchmove", e => { e.preventDefault(); const p = pt(e); if (!last || p.n !== last.n) { last = p; return; }
+    const dx = p.x - last.x, dy = p.y - last.y; moved += Math.abs(dx) + Math.abs(dy); last = p;
+    if (p.n === 1) { const v = Math.hypot(dx, dy), f = sens() * (1 + v / 9); ax += dx * f; ay += dy * f; }
+    else aw += dy; }, {passive:false});
+  t.addEventListener("touchend", e => { e.preventDefault(); if (e.touches.length) { last = pt(e); return; }
+    if (Date.now() - start < 260 && moved < 12 && R) R.clic(maxT >= 2 ? "right" : "left"); last = null; }, {passive:false});
+  setInterval(() => { if (!R) return; const x = Math.trunc(ax), y = Math.trunc(ay); if (x || y) { R.souris(x, y); ax -= x; ay -= y; }
+    const w = Math.trunc(aw); if (w) { R.molette(w); aw -= w; } }, 16);
+  document.querySelector(".mbtn").onclick = e => { const b = e.target.closest("button[data-c]"); if (b && R) R.clic(b.dataset.c); };
+  $("#hold").onclick = () => { const on = $("#hold").classList.toggle("on"); t.classList.toggle("drag", on); if (R) R.clic(on ? "ldown" : "lup"); };
+}
+
+/* clavier */
+$("#sendT").onclick = () => { const v = $("#txt").value; if (v && R) { R.texte(v); $("#txt").value = ""; } };
+$("#sendE").onclick = () => { const v = $("#txt").value; if (R) { if (v) R.texte(v); R.touche("enter"); $("#txt").value = ""; } };
+document.querySelector(".keys").onclick = e => { const b = e.target.closest("button"); if (b && R) R.touche(b.dataset.k); };
+
 if (R){ $("#ip").value = R.ipEnregistree(); setMode(R.modeEnregistre()); if (R.modeEnregistre() === "wifi" && R.ipEnregistree()) R.connecterWifi(R.ipEnregistree()); }
 else { setMode("wifi"); onStatus("err", "À ouvrir dans l'application"); }
 }
