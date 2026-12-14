@@ -22,7 +22,7 @@ button{cursor:pointer;border:1px solid var(--line);background:var(--board2);bord
 button:hover{border-color:var(--dim)}
 :focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
 .chalk{font-family:Caveat,cursive;font-weight:700;letter-spacing:.01em}
-.app{display:grid;grid-template-rows:auto 1fr;height:100vh;min-height:640px}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;min-height:640px}
 /* top bar */
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:12px max(2vw,14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:baseline;gap:12px;margin-right:auto}
@@ -52,7 +52,7 @@ button:hover{border-color:var(--dim)}
 .body em{color:var(--chalk);font-style:normal}
 .box{border:2px dashed #f3d36b99;border-radius:14px;padding:14px 20px;margin:14px 0;background:#f3d36b0d}
 .box b.t{display:block;font-family:Caveat,cursive;font-size:1.35em;color:var(--chalk)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:none}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;max-width:none}
 pre{margin:8px 0;background:#0f1513;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:15px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
 @media(min-width:1500px){pre{font-size:17px}}
 pre .k{color:var(--blue);font-weight:600}pre .c{color:#7f8f88;font-style:italic}
@@ -63,6 +63,11 @@ pre .k{color:var(--blue);font-weight:600}pre .c{color:#7f8f88;font-style:italic}
 .fr{border:2px solid var(--ink);border-radius:10px;padding:8px 14px;font:16px "JetBrains Mono",monospace;background:#ffffff08;animation:up .35s ease-out}
 .fr.top{border-color:var(--chalk);color:var(--chalk);background:#f3d36b14}
 @keyframes up{from{transform:translateY(-14px);opacity:0}}
+.bind{border-collapse:collapse;width:100%;margin:10px 0;font-size:clamp(17px,1.25vw,21px)}
+.bind th{text-align:left;color:var(--dim);font-weight:400;border-bottom:2px solid var(--dim);padding:6px 12px}
+.bind td{padding:8px 12px;border-bottom:1px solid var(--line);color:var(--dim)}
+.bind tr.on td{color:var(--ink);animation:up .3s}.bind tr.on td:last-child{color:var(--ok);font-weight:700}
+.bind tr.err td:last-child{color:var(--pink)}
 .say{font-size:clamp(18px,1.3vw,22px)}
 .say .ret{color:var(--ok);font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
@@ -124,6 +129,62 @@ pre .k{color:var(--blue);font-weight:600}pre .c{color:#7f8f88;font-style:italic}
 .demo{font-size:12.5px;color:var(--dim);padding:0 clamp(26px,4vw,72px) 12px;margin:0}
 @media(max-width:1000px){.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.agent{border-left:0;border-top:1px solid var(--line);min-height:520px}.slate{overflow:visible}}
 @media(max-width:600px){.board{margin:10px;box-shadow:inset 0 0 0 6px #2c2620,0 10px 24px #0008}.stackw{grid-template-columns:minmax(0,1fr)}.stack{min-height:260px}.qband{grid-template-columns:minmax(0,1fr)}.dots{order:5;width:100%}.keys{display:none}}
+.prog{height:3px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--chalk));transition:width .5s ease}
+.slate.enter{animation:slidein .45s ease-out}@keyframes slidein{from{opacity:0;transform:translateX(22px)}}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0 14px;max-width:none}
+.goals div{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#ffffff06}
+.goals b{display:block;font-family:Caveat,cursive;font-size:1.6em;color:var(--chalk);line-height:1.1}.goals span{color:var(--dim);font-size:.85em}
+.code{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0f1513;margin:12px 0;max-width:820px}
+.code .bar{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
+.code .bar span{margin-right:auto}.code .bar button{min-height:36px;font-size:14px;padding:0 14px}
+.code .run{background:var(--ok);color:#13230f;border-color:var(--ok);font-weight:700}
+.code pre{margin:0;border:0;border-radius:0}
+.code textarea{display:block;width:100%;background:#0b100e;color:var(--ink);border:0;padding:14px 16px;font:15px/1.5 "JetBrains Mono",monospace;resize:vertical;outline:none}
+.out{border-top:1px dashed var(--line);padding:12px 16px;font:16px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;color:var(--ok);animation:up .3s}
+.out.err{color:var(--pink)}.out.wait{color:var(--dim);font-style:italic}
+.pred{display:grid;gap:8px;margin:16px 0;max-width:820px}
+.pr{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);align-items:center;gap:14px;text-align:left;min-height:54px;background:#ffffff05;border:1px dashed var(--line);border-radius:12px;padding:8px 16px}
+.pr code{font:16px "JetBrains Mono",monospace;color:var(--blue)}.pr .arrow{color:var(--chalk);font-size:20px}
+.pr .res{font:700 16px "JetBrains Mono",monospace;color:var(--dim)}
+.pr.on{border-style:solid;border-color:#a6dba055;background:#a6dba00d}.pr.on .res{color:var(--ok);animation:up .3s}
+.pr.err{border-color:#f08ea666;background:#f08ea60d}.pr.err .res{color:var(--pink)}
+.quiz{max-width:860px}.quiz .qn{color:var(--pink);font-family:Caveat,cursive;font-size:26px;margin:0}
+.quiz h4{font-size:clamp(22px,1.8vw,30px);line-height:1.3;margin:4px 0 16px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:70px;text-align:left;display:flex;gap:14px;align-items:center;border-radius:14px;font:17px "JetBrains Mono",monospace;transition:transform .15s}
+.opts button:hover{transform:translateY(-2px)}.opts b{font:700 30px Caveat,cursive;color:var(--chalk);flex:none}
+.opts .good{background:#a6dba026;border-color:var(--ok);animation:pop .4s}.opts .bad{background:#f08ea626;border-color:var(--pink)}.opts .dim{opacity:.4}
+@keyframes pop{50%{transform:scale(1.04)}}
+.fb{min-height:1.6em;margin:14px 0 4px;font-size:clamp(17px,1.3vw,21px)}.fb.yes{color:var(--ok)}.fb.no{color:var(--pink)}
+.done{text-align:center;padding:24px 0}.done span{font-size:clamp(90px,10vw,150px);color:var(--chalk);line-height:1}.done p{color:var(--dim);font-size:20px}
+.traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:6px 0 12px;max-width:none}
+.traps div{border:1px solid #f08ea644;border-radius:12px;padding:10px 14px;background:#f08ea60a}
+.traps code{color:var(--pink);font:15px "JetBrains Mono",monospace}.traps span{display:block;color:var(--dim);font-size:.85em;margin-top:2px}
+.ex{display:grid;gap:12px;max-width:900px}.ex div{border-left:4px solid var(--chalk);padding:8px 16px;background:#ffffff05;border-radius:0 12px 12px 0}
+.ex b{display:block;font-family:Caveat,cursive;font-size:1.5em;color:var(--chalk)}
+@media(max-width:700px){.pr{grid-template-columns:minmax(0,1fr)}.pr .arrow{display:none}.opts{grid-template-columns:minmax(0,1fr)}.opts button{min-height:56px;font-size:15px}.goals b{font-size:1.4em}}
+.file{display:flex;gap:clamp(6px,1.4vw,18px);align-items:flex-end;margin:10px 0 6px;flex-wrap:wrap}
+.kid{display:grid;justify-items:center;gap:2px;width:clamp(52px,7vw,86px);transition:transform .3s}
+.kid svg{width:100%;fill:#ffffff14;stroke:var(--dim);stroke-width:1.5}
+.kid b{font:700 clamp(26px,2.6vw,40px) Caveat,cursive;color:var(--dim);line-height:1}.kid small{color:var(--dim);font-size:12px}
+.kid.wait svg{stroke:var(--blue)}.kid.ok svg{fill:#a6dba02a;stroke:var(--ok)}.kid.ok b{color:var(--ok)}
+.kid.act{transform:translateY(-8px)}.kid.act svg{stroke:var(--chalk);fill:#f3d36b22}
+.recipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;max-width:none}
+.recipe div{border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 60px;position:relative;background:#ffffff06}
+.recipe b{position:absolute;left:16px;top:8px;font:700 40px Caveat,cursive;color:var(--pink)}.recipe span{display:block;color:var(--chalk);margin-top:4px}
+.tree-fig{min-height:0}.tree-fig>svg.tree{position:static;width:100%;height:auto;display:block;max-height:320px}
+.tree line{stroke:var(--dim);stroke-width:2}
+.nd rect{fill:#24302b;stroke:var(--ink);stroke-width:2}.nd text{fill:var(--ink);font:600 15px "JetBrains Mono",monospace;text-anchor:middle}
+.nd text.v{fill:var(--ok);font-weight:700}.nd.cur rect{stroke:var(--chalk);fill:#f3d36b22}.nd.dn rect{stroke:var(--ok)}.nd.dn text{fill:var(--ok)}
+.nd.rep rect{stroke:var(--pink);fill:#f08ea62a}
+.arbre-fig{min-height:300px;border-radius:14px;background:#0f1513;border:1px solid var(--line)}
+.sliders{display:grid;gap:8px;margin-top:10px}.sliders label{display:flex;align-items:center;gap:12px;font-size:15px}
+.sliders input{flex:1;accent-color:var(--chalk)}.sliders b{color:var(--chalk);min-width:1.5em}
+.pN{display:flex;align-items:center;gap:6px;margin-bottom:8px}.pN button{min-height:38px;min-width:44px}.pN button.on{background:var(--chalk);color:#1d2723;border-color:var(--chalk)}
+.ping{display:grid;gap:6px;align-content:start}
+.pp{display:flex;justify-content:space-between;gap:10px;width:62%;border:2px solid var(--blue);border-radius:12px;padding:6px 14px;font:16px "JetBrains Mono",monospace;animation:up .3s}
+.pp.impair{margin-left:auto;border-color:var(--pink)}.pp b{color:var(--ok)}
+table.sum td{color:var(--ink)}table.sum td:last-child{color:var(--ink);font-weight:400}
 .mbar{display:none}
 @media(max-width:700px){
 .top{padding:8px 12px;gap:8px}.brand h1{font-size:28px}.brand span{display:none}
@@ -147,7 +208,7 @@ body{padding-bottom:84px}
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><h1 class="chalk">Récursivité</h1><span>MPSI · Informatique</span></div>
+    <div class="brand"><h1 class="chalk">Récursivité</h1><span>1re année CPGE · Informatique</span></div>
     <nav class="dots" id="dots" aria-label="Étapes du cours"></nav>
     <div class="clock" aria-label="Chronomètre">
       <button class="ring" id="ring" title="Pause / reprise"><b id="clk">—</b></button>
@@ -157,6 +218,7 @@ body{padding-bottom:84px}
     <button class="draw" id="drawBtn">Qui répond ?</button>
     <button id="fs" title="Plein écran">⛶</button>
   </header>
+  <div class="prog"><i id="progbar"></i></div>
 
   <div class="main">
     <section class="board" aria-live="polite">
@@ -217,88 +279,151 @@ body{padding-bottom:84px}
 <script>
 {
 const STEPS = [
- {kind:"Objectifs", title:"Ce que l'on saura faire à la fin de la séance",
-  body:`<ul><li>Écrire une fonction récursive <em>correcte</em> : cas de base + appel sur une instance plus petite.</li><li>Prouver sa <em>terminaison</em> à l'aide d'un variant.</li><li>Analyser sa <em>complexité</em> en temps et en espace (pile d'appels).</li></ul><p><b>Prérequis :</b> fonctions en Python, raisonnement par récurrence.</p>`,
-  q:"Quel raisonnement mathématique ressemble à la récursivité ?",
-  a:"Le raisonnement par récurrence : on traite un cas initial, puis on ramène le rang n au rang n − 1."},
- {kind:"Motivation", title:"Calculer x¹⁰⁰⁰⁰⁰⁰ sans faire un million de multiplications",
-  body:`<p>Une boucle naïve fait <em>n</em> multiplications. Or :</p><div class="box"><b class="t">L'idée</b>x<sup>n</sup> = (x<sup>n/2</sup>)² si n est pair, et x<sup>n</sup> = x · (x<sup>⌊n/2⌋</sup>)² si n est impair.</div><p>Le problème de taille n se ramène au <em>même problème</em> de taille n/2 : c'est une définition récursive.</p>`,
-  q:"Combien de multiplications pour x¹⁶ en élevant au carré successivement ?",
-  a:"4 : x², x⁴, x⁸, x¹⁶."},
+ {kind:"Objectifs", title:"Une fonction qui s'appelle elle-même",
+  body:`<div class="goals"><div><b>Définir</b><span>ce qu'est une fonction récursive</span></div><div><b>Comprendre</b><span>comment les appels s'enchaînent puis se dénouent</span></div><div><b>Écrire</b><span>des fonctions récursives simples</span></div><div><b>Distinguer</b><span>récursivité simple, double et mutuelle</span></div></div><p><b>Prérequis :</b> fonctions, if / else, return.</p>`,
+  q:"Avez-vous déjà vu, en mathématiques, une suite définie à partir du terme précédent ?",
+  a:"Oui : les suites récurrentes, par exemple u₀ = 1 et uₙ₊₁ = 2uₙ. La récursivité est la même idée, en programmation."},
+ {kind:"Activité", title:"Quel est mon rang dans la file ?", w:"rang",
+  body:`<p>Six élèves font la queue. Chacun ne voit <em>que la personne juste devant lui</em>. Comment l'élève 6 peut-il connaître son rang ?</p><p class="cap">← avant de la file</p><div class="file" id="rang"></div><p class="say" id="rmsg"></p><div class="row"><button class="ok" id="rNext">Étape suivante</button><button id="rReset">Recommencer</button></div>`,
+  q:"Quelle règle chaque élève applique-t-il ?",
+  a:"« Mon rang = 1 + le rang de l'élève devant moi », sauf le premier, qui sait directement que son rang est 1. Voilà une définition récursive !"},
  {kind:"Définition", title:"Fonction récursive",
-  body:`<div class="box"><b class="t">Définition</b>Une fonction est dite <em>récursive</em> lorsque sa définition fait appel à elle-même. Elle comporte :<ul><li>un ou plusieurs <em>cas de base</em>, traités sans appel récursif ;</li><li>un ou plusieurs <em>appels récursifs</em> portant sur des instances strictement plus petites.</li></ul></div>`,
-  q:"La définition f(n) = f(n) + 1 est-elle une définition récursive correcte ?",
-  a:"Non : il n'y a aucun cas de base et l'appel ne porte pas sur une instance plus petite. L'exécution ne termine pas (RecursionError en Python)."},
- {kind:"Algorithme", title:"La factorielle",
-  body:`<div class="cols"><div><p class="cap">Pseudo-code</p><pre>fonction fact(n)      // n entier, n ≥ 0
-  si n = 0 alors
-    renvoyer 1
-  sinon
-    renvoyer n × fact(n − 1)</pre></div><div><p class="cap">Python 3</p><pre data-py>def fact(n):
-    """Renvoie n! pour un entier n >= 0."""
-    if n == 0:               # cas de base
-        return 1
-    return n * fact(n - 1)   # appel sur n - 1 < n
+  body:`<div class="box"><b class="t">Définition</b>Une fonction est <em>récursive</em> lorsqu'elle s'appelle elle-même. Elle contient toujours :<ul><li>un <em>cas de base</em>, résolu directement, sans appel récursif ;</li><li>un <em>appel récursif</em> sur un problème <em>plus petit</em>, qui se rapproche du cas de base.</li></ul></div><div class="recipe"><div><b>1</b>Quel est le cas le plus simple ?<span>→ le cas de base</span></div><div><b>2</b>Si je sais résoudre un problème un peu plus petit, comment résoudre le mien ?<span>→ l'appel récursif</span></div></div>`,
+  q:"Dans l'activité de la file, quel est le cas de base ? et l'appel récursif ?",
+  a:"Cas de base : le premier élève (rang 1). Appel récursif : demander son rang à l'élève devant, soit un problème avec une personne de moins."},
+ {kind:"Premier exemple", title:"Le compte à rebours",
+  body:`<pre data-py data-run>def compte_a_rebours(n):
+    if n == 0:                    # cas de base
+        print("Décollage !")
+    else:
+        print(n)
+        compte_a_rebours(n - 1)   # appel sur un problème plus petit
 
-# Jeu de tests
-assert fact(0) == 1
-assert fact(1) == 1
-assert fact(5) == 120</pre></div></div>`,
-  q:"Que se passe-t-il avec fact(-1) ?",
-  a:"n ne passe jamais par 0 : les appels s'enchaînent jusqu'à la limite de la pile (1000 par défaut), puis RecursionError. D'où la précondition n ≥ 0."},
- {kind:"Exemple déroulé", title:"La pile d'appels de fact(4)", stack:true,
-  body:`<div class="stackw"><div class="stack" id="stk"></div><div><p class="say" id="say"></p><div class="row"><button class="ok" id="sNext">Étape suivante</button><button id="sReset">Recommencer</button></div></div></div>`,
-  q:"Quelle est la hauteur maximale de la pile pendant le calcul de fact(n) ?",
-  a:"n + 1 appels simultanés : fact(n), fact(n − 1), …, fact(0)."},
- {kind:"Théorème", title:"Terminaison par un variant",
-  body:`<div class="box"><b class="t">Théorème</b>Soit v une fonction des arguments à valeurs dans ℕ (un <em>variant</em>). Si chaque appel effectue un nombre fini d'appels récursifs, tous sur des arguments de variant <em>strictement plus petit</em>, alors tout appel termine.</div><p><b>Preuve</b> (récurrence forte sur k = v). Supposons que tout appel de variant &lt; k termine. Un appel de variant k n'effectue qu'un nombre fini d'appels, tous de variant &lt; k, qui terminent : il termine donc.</p><p><b>Exemple :</b> pour fact, v(n) = n convient, car n − 1 &lt; n.</p>`,
-  q:"Proposer un variant pour la fonction puissance(x, n) de la motivation.",
-  a:"v = n : pour n ≥ 1, on a n // 2 < n, et n reste un entier naturel."},
- {kind:"Algorithme", title:"Exponentiation rapide",
-  body:`<div class="cols"><div><p class="cap">Pseudo-code</p><pre>fonction puissance(x, n)   // n ≥ 0
-  si n = 0 alors renvoyer 1
-  y ← puissance(x, n div 2)
-  si n est pair alors
-    renvoyer y × y
-  sinon
-    renvoyer x × y × y</pre></div><div><p class="cap">Python 3</p><pre data-py>def puissance(x, n):
-    """Renvoie x**n pour un entier n >= 0."""
+compte_a_rebours(3)</pre><p>Essayez <em>Modifier</em> : remplacez 3 par 10, puis exécutez.</p>`,
+  pred:[["compte_a_rebours(3)","3, 2, 1, Décollage !"],["compte_a_rebours(0)","Décollage !"],["compte_a_rebours(1)","1, Décollage !"]],
+  q:"Que se passerait-il si on écrivait compte_a_rebours(n) au lieu de compte_a_rebours(n - 1) ?",
+  a:"Le problème ne diminue jamais : les appels ne s'arrêtent pas et Python finit par une erreur (RecursionError)."},
+ {kind:"Comprendre", title:"Avant ou après l'appel ?",
+  body:`<p>Même fonction, mais le <code>print(n)</code> est placé <em>après</em> l'appel récursif. Prédisez l'affichage avant d'exécuter !</p><pre data-py data-run>def compte_a_rebours2(n):
+    if n == 0:
+        print("Décollage !")
+    else:
+        compte_a_rebours2(n - 1)  # d'abord l'appel…
+        print(n)                  # …puis l'affichage, au retour
+
+compte_a_rebours2(3)</pre>`,
+  pred:[["compte_a_rebours2(3)","Décollage !, 1, 2, 3"]],
+  q:"Pourquoi l'ordre est-il inversé ?",
+  a:"Chaque appel attend la fin de l'appel suivant avant d'afficher son n. Les affichages ont donc lieu au retour : du plus petit au plus grand."},
+ {kind:"Comprendre", title:"Les appels s'empilent, puis se dénouent", w:"pile",
+  body:`<pre data-py>def somme(n):
+    """Renvoie 1 + 2 + … + n."""
+    if n == 0:
+        return 0
+    return n + somme(n - 1)</pre><div class="stackw"><div class="stack" id="stk"></div><div><p class="say" id="say"></p><div class="row"><button class="ok" id="sNext">Étape suivante</button><button id="sReset">Recommencer</button></div></div></div>`,
+  q:"Combien d'appels de somme sont en attente au maximum pendant le calcul de somme(4) ?",
+  a:"5 appels en même temps : somme(4), somme(3), somme(2), somme(1) et somme(0)."},
+ {kind:"Récursivité simple", title:"Un seul appel récursif",
+  body:`<div class="box"><b class="t">Récursivité simple</b>Chaque exécution de la fonction fait <em>au plus un</em> appel récursif.</div><pre data-py data-run>def factorielle(n):
     if n == 0:
         return 1
-    y = puissance(x, n // 2)   # UN seul appel
-    if n % 2 == 0:
-        return y * y
-    return x * y * y
+    return n * factorielle(n - 1)
 
-# Jeu de tests
-assert puissance(3, 0) == 1
-assert puissance(2, 10) == 1024
-assert puissance(5, 13) == 5 ** 13</pre></div></div>`,
-  q:"Combien d'appels récursifs déclenche puissance(x, 13) ?",
-  a:"Les appels portent sur n = 6, 3, 1, 0 : 4 appels récursifs, soit 5 appels au total."},
- {kind:"Complexité", title:"Temps et espace",
-  body:`<p>On compte les multiplications, supposées de coût constant.</p><div class="box"><b class="t">fact(n)</b>C(0) = 0 et C(n) = C(n − 1) + 1, donc C(n) = n : temps <em>O(n)</em>. La pile monte à n + 1 appels : espace <em>O(n)</em>.</div><div class="box"><b class="t">puissance(x, n)</b>Pour n ≥ 1, on fait ⌊log₂ n⌋ + 2 appels, avec au plus 2 multiplications chacun : temps <em>O(log n)</em>, espace de pile <em>O(log n)</em>.</div>`,
-  q:"Et la boucle naïve p = 1 ; répéter n fois p = p × x ?",
-  a:"n multiplications : O(n) en temps, mais O(1) en espace (aucune pile d'appels)."},
+def puissance(x, n):
+    if n == 0:
+        return 1
+    return x * puissance(x, n - 1)
+
+def nb_chiffres(n):
+    """Nombre de chiffres d'un entier n >= 0."""
+    if n < 10:
+        return 1
+    return 1 + nb_chiffres(n // 10)
+
+print(factorielle(5), puissance(2, 10), nb_chiffres(2026))</pre>`,
+  pred:[["factorielle(5)","120"],["puissance(2, 10)","1024"],["nb_chiffres(2026)","4"],["nb_chiffres(7)","1"]],
+  q:"Pour nb_chiffres, pourquoi n // 10 est-il « plus petit » que n ?",
+  a:"n // 10 retire le dernier chiffre : 2026 devient 202. Le nombre perd un chiffre à chaque appel, jusqu'à n'en avoir plus qu'un (cas de base)."},
+ {kind:"Récursivité double", title:"Deux appels récursifs : les lapins de Fibonacci", w:"fib",
+  body:`<div class="box"><b class="t">Récursivité double</b>Une exécution de la fonction fait <em>deux</em> appels récursifs. Fibonacci : 0, 1, 1, 2, 3, 5, 8, 13… chaque terme est la somme des deux précédents.</div><div class="cols"><div><pre data-py data-run>def fib(n):
+    if n < 2:                          # fib(0) = 0, fib(1) = 1
+        return n
+    return fib(n - 1) + fib(n - 2)     # deux appels
+
+print(fib(6))</pre></div><div><div class="fig tree-fig" id="fibt"></div><p class="say" id="fmsg"></p><div class="row"><button class="ok" id="fNext">Appel suivant</button><button id="fAll">Tout afficher</button><button id="fReset">↺</button></div></div></div>`,
+  q:"Dans l'arbre des appels de fib(4), quel calcul est fait plusieurs fois ?",
+  a:"fib(2) est calculé deux fois (et fib(1) trois fois). La récursivité double peut refaire les mêmes calculs."},
+ {kind:"Application", title:"Faire pousser un arbre récursif", w:"arbre",
+  body:`<div class="cols"><div><p>Une branche = un tronc + <em>deux petites branches</em>, qui sont elles-mêmes des arbres. C'est de la récursivité double !</p><pre data-py>import turtle as t     # module de dessin (hors-programme)
+
+def arbre(longueur, profondeur):
+    if profondeur == 0:           # cas de base : rien à dessiner
+        return
+    t.forward(longueur)           # le tronc
+    t.left(30)
+    arbre(longueur * 0.7, profondeur - 1)   # branche gauche
+    t.right(60)
+    arbre(longueur * 0.7, profondeur - 1)   # branche droite
+    t.left(30)
+    t.backward(longueur)          # retour à la base</pre></div><div><div class="fig arbre-fig"><canvas id="cv"></canvas></div><div class="sliders"><label>Profondeur <b id="profv">1</b><input type="range" id="prof" min="0" max="10" value="1"></label><label>Angle<input type="range" id="ang" min="10" max="50" value="28"></label></div><p class="cap" id="arbInfo"></p></div></div>`,
+  q:"Combien de branches dessine-t-on avec une profondeur 3 ?",
+  a:"1 + 2 + 4 = 7 branches : le tronc, puis 2 branches, puis 4."},
+ {kind:"Récursivité mutuelle", title:"Deux fonctions qui s'appellent l'une l'autre", w:"ping",
+  body:`<div class="box"><b class="t">Récursivité mutuelle</b>La fonction f appelle g, et g appelle f. Chacune a son cas de base.</div><div class="cols"><div><pre data-py data-run>def est_pair(n):
+    if n == 0:
+        return True
+    return est_impair(n - 1)   # n pair ⇔ n−1 impair
+
+def est_impair(n):
+    if n == 0:
+        return False
+    return est_pair(n - 1)     # n impair ⇔ n−1 pair
+
+print(est_pair(4), est_impair(7), est_pair(7))</pre></div><div><div class="pN" id="pN">n = <button data-n="3">3</button><button data-n="4" class="on">4</button><button data-n="5">5</button></div><div class="ping" id="ping"></div><p class="say" id="pmsg"></p><div class="row"><button class="ok" id="pNext">Étape suivante</button><button id="pReset">Recommencer</button></div></div></div>`,
+  pred:[["est_pair(4)","True"],["est_impair(7)","True"],["est_pair(7)","False"]],
+  q:"Pourquoi faut-il un cas de base dans chacune des deux fonctions ?",
+  a:"Selon la parité de n, la chaîne d'appels s'arrête sur est_pair(0) ou sur est_impair(0). Les deux cas doivent être prévus."},
+ {kind:"Bilan", title:"Trois types de récursivité",
+  body:`<div class="scroll"><table class="bind sum"><thead><tr><th>Type</th><th>Ce qui se passe</th><th>Exemple</th></tr></thead><tbody><tr class="on"><td><b>Simple</b></td><td>un seul appel récursif</td><td><code>factorielle(n − 1)</code></td></tr><tr class="on"><td><b>Double</b></td><td>deux appels récursifs dans la même exécution</td><td><code>fib(n − 1) + fib(n − 2)</code></td></tr><tr class="on"><td><b>Mutuelle</b></td><td>f appelle g, et g appelle f</td><td><code>est_pair</code> ↔ <code>est_impair</code></td></tr></tbody></table></div><div class="box"><b class="t">Toujours</b>Un cas de base, et des appels sur des problèmes plus petits qui y mènent.</div>`,
+  q:"La fonction arbre (le dessin) est-elle simple, double ou mutuelle ?",
+  a:"Double : chaque appel dessine un tronc puis lance deux appels, un pour chaque branche."},
  {kind:"Erreurs classiques", title:"Les pièges à éviter",
-  body:`<ul><li>Oublier le cas de base, ou un cas de base <em>inatteignable</em> (fact(-1)).</li><li>Appeler deux fois au lieu de stocker : <code>return puissance(x, n//2) * puissance(x, n//2)</code> donne C(n) = 2C(n/2) + O(1), soit <em>O(n)</em>. Tout le gain est perdu.</li><li>Confondre <code>print</code> et <code>return</code> : l'appelant reçoit <code>None</code>.</li><li>Croire la récursivité gratuite en mémoire : chaque appel occupe la pile.</li></ul>`,
-  q:"Pourquoi fib(n) = fib(n − 1) + fib(n − 2), écrit naïvement, est-il si lent ?",
-  a:"Les mêmes valeurs sont recalculées : le nombre d'appels vaut 2F(n+1) − 1, il croît comme φⁿ (exponentiel). Remède : la mémoïsation ou une version itérative."},
- {kind:"Exercices", title:"Du plus simple au niveau concours",
-  body:`<ul><li><b>Application.</b> Écrire somme_chiffres(n) récursive pour n ≥ 0 (somme_chiffres(1234) = 10). Donner un variant.</li><li><b>Approfondissement.</b> Écrire est_palindrome(s) récursive. Comparer la complexité avec des tranches s[1:-1] (copies, O(n²)) et avec deux indices (O(n)).</li><li><b>Type concours.</b> On note C(p, q) le nombre de chemins de (0,0) à (p,q) par pas « droite » ou « haut ». Établir C(p, q) = C(p − 1, q) + C(p, q − 1), écrire la fonction, montrer que la version naïve est exponentielle, puis proposer mieux.</li></ul>`,
-  q:"Combien de chemins pour p = q = 2 ?",
-  a:"C(2,2) = 6, c'est-à-dire le coefficient binomial (4 parmi 2)."}
+  body:`<div class="traps"><div><code>pas de cas de base</code><span>les appels ne s'arrêtent jamais : RecursionError</span></div><div><code>f(n) appelle f(n)</code><span>le problème ne diminue pas : RecursionError</span></div><div><code>fact(-1)</code><span>le cas de base n'est jamais atteint</span></div><div><code>oublier le return</code><span>l'appel renvoie None : TypeError</span></div><div><code>mutuelle : un seul cas de base</code><span>l'une des deux fonctions ne s'arrête pas</span></div></div><pre data-py data-run>def somme(n):
+    if n == 0:
+        return 0
+    n + somme(n - 1)      # ← il manque return !
+
+print(somme(2))</pre>`,
+  q:"Corrigez la fonction somme ci-dessus.",
+  a:"Il faut écrire return n + somme(n - 1). Sans return, somme(1) renvoie None, et 2 + None provoque une TypeError."},
+ {kind:"Quiz éclair", title:"À vous de jouer !", quiz:true,
+  body:`<div class="quiz" id="quiz"></div>`,
+  q:"Quel type de récursivité vous semble le plus difficile ? Pourquoi ?",
+  a:"Réponse libre : reprendre avec la classe l'animation correspondante (arbre de fib ou ping-pong)."},
+ {kind:"Exercices", title:"Pour s'entraîner",
+  body:`<div class="ex"><div><b>Application (simple)</b>Écrire somme_chiffres(n), récursive, qui renvoie la somme des chiffres de n ≥ 0. Test : somme_chiffres(2026) == 10.</div><div><b>Approfondissement (double)</b>On monte un escalier de n marches, 1 ou 2 marches à la fois. Montrer que le nombre de façons vérifie e(n) = e(n − 1) + e(n − 2), avec e(1) = 1 et e(2) = 2. Écrire escalier(n). Test : escalier(4) == 5.</div><div><b>Type concours (mutuelle)</b>On pose u₀ = v₀ = 1, uₙ₊₁ = uₙ + 2vₙ et vₙ₊₁ = uₙ + vₙ. Écrire deux fonctions mutuellement récursives u(n) et v(n). Calculer u(3) et v(3) (17 et 12), puis u(n) / v(n) pour n = 10 : quel nombre célèbre reconnaissez-vous ?</div></div>`,
+  q:"Quel nombre approche u(n) / v(n) ?",
+  a:"√2 ≈ 1,41421… : déjà 17/12 ≈ 1,4167. C'est un lien avec les mathématiques (approximations de √2)."}
+];
+
+const QUIZ = [
+ {q:"Qu'est-ce que le cas de base d'une fonction récursive ?", o:["Le premier appel","Le cas résolu sans appel récursif","Le cas le plus difficile","Un message d'erreur"], c:1, e:"Le cas de base est résolu directement : c'est lui qui arrête les appels."},
+ {q:"def f(n):\n    if n == 0: return 1\n    return 2 * f(n - 1)\nType de récursivité ?", o:["Simple","Double","Mutuelle","Pas récursive"], c:0, e:"Un seul appel récursif par exécution : récursivité simple (et f(3) vaut 8)."},
+ {q:"def g(n):\n    if n < 2: return n\n    return g(n - 1) + g(n - 2)\nType de récursivité ?", o:["Simple","Double","Mutuelle","Pas récursive"], c:1, e:"Deux appels récursifs dans la même exécution : récursivité double."},
+ {q:"ping(n) appelle pong(n − 1), et pong(n) appelle ping(n − 1). Type ?", o:["Simple","Double","Mutuelle","Impossible en Python"], c:2, e:"Deux fonctions qui s'appellent l'une l'autre : récursivité mutuelle."},
+ {q:"Que se passe-t-il s'il n'y a pas de cas de base ?", o:["La fonction renvoie 0","Les appels ne s'arrêtent pas : RecursionError","Python ajoute un cas de base","Rien de spécial"], c:1, e:"Sans cas de base, les appels s'empilent jusqu'à la limite de Python."},
+ {q:"def h(n):\n    if n == 0: return 0\n    return n + h(n - 1)\nQue vaut h(3) ?", o:["3","5","6","Erreur"], c:2, e:"h(3) = 3 + 2 + 1 + 0 = 6."}
 ];
 
 const $ = s => document.querySelector(s);
-const KC = "cours-classe-v1", K = "cours-rec-v1";   // la classe est partagée entre tous les cours
+const KC = "cours-classe-v1", K = "cours-recursivite-v2";   // la classe est partagée entre tous les cours
 let st = {n:32, abs:[], pas:[], sc:{}, step:0, seen:[0]};
-try { const p = JSON.parse(localStorage.getItem(K)); if (p) Object.assign(st, p); const c = JSON.parse(localStorage.getItem(KC)); if (c && c.n) Object.assign(st, c); } catch(e) {}
+try { const c = JSON.parse(localStorage.getItem(KC)); if (c && c.n) Object.assign(st, c); const p = JSON.parse(localStorage.getItem(K)); if (p) Object.assign(st, p); } catch(e) {}
 const save = () => { try { localStorage.setItem(KC, JSON.stringify({n:st.n, abs:st.abs, pas:st.pas, sc:st.sc})); localStorage.setItem(K, JSON.stringify({step:st.step, seen:st.seen})); } catch(e) {} };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("show"), 2200); };
 const hl = code => code.split("\n").map(l => { const i = l.indexOf("#"); const a = i < 0 ? l : l.slice(0, i), c = i < 0 ? "" : l.slice(i);
-  return esc(a).replace(/\b(def|return|if|else|elif|for|while|in|assert|not|and|or)\b/g, '<span class="k">$1</span>') + (c ? '<span class="c">' + esc(c) + '</span>' : ""); }).join("\n");
+  return esc(a).replace(/\b(def|return|if|else|elif|for|while|in|assert|not|and|or|lambda|import|from|as|None)\b/g, '<span class="k">$1</span>') + (c ? '<span class="c">' + esc(c) + '</span>' : ""); }).join("\n");
 
 /* ---- steps ---- */
 function renderDots(){
@@ -309,29 +434,150 @@ function go(i){
   if (!st.seen.includes(st.step)) st.seen.push(st.step);
   save(); const s = STEPS[st.step];
   $("#kind").textContent = s.kind; $("#title").textContent = s.title; $("#body").innerHTML = s.body;
-  for (const p of $("#body").querySelectorAll("pre[data-py]")) p.innerHTML = hl(p.textContent);
+  for (const p of [...$("#body").querySelectorAll("pre[data-py]")]) decorate(p);
   $("#q").innerHTML = `<b>Question</b>${esc(s.q)}`; $("#ans").textContent = s.a; $("#ans").classList.remove("show"); $("#rev").textContent = "Révéler";
   $("#prev").disabled = st.step === 0; $("#next").disabled = st.step === STEPS.length-1;
   $(".slate").scrollTop = 0; renderDots();
-  if (s.stack) initStack();
+  if (s.w) W[s.w].init(); if (s.pred) initPred(s.pred); if (s.quiz) initQuiz();
+  const sl = $(".slate"); sl.classList.remove("enter"); void sl.offsetWidth; sl.classList.add("enter");
+  $("#progbar").style.width = ((st.step + 1) / STEPS.length * 100) + "%";
 }
 function reveal(){ const a = $("#ans"); a.classList.toggle("show"); $("#rev").textContent = a.classList.contains("show") ? "Masquer" : "Révéler"; }
 
-/* ---- pile d'appels ---- */
-const EV = []; for (let n=4; n>=0; n--) EV.push({t:"call", n}); { let v=1; EV.push({t:"ret", n:0, v:1}); for (let n=1; n<=4; n++){ v*=n; EV.push({t:"ret", n, v}); } }
-let sk = 0;
-function initStack(){ sk = 0; drawStack(); $("#sNext").onclick = () => { if (sk < EV.length) { sk++; drawStack(); } }; $("#sReset").onclick = () => { sk = 0; drawStack(); }; }
-function drawStack(){
-  const frames = [], got = {}; let msg = "On appelle fact(4). Que va-t-il se passer ?";
-  for (let i=0; i<sk; i++){ const e = EV[i];
-    if (e.t === "call"){ frames.push(e.n); msg = e.n === 0 ? "fact(0) : cas de base atteint, on ne rappelle plus." : `fact(${e.n}) attend le résultat de fact(${e.n-1}) : on empile.`; }
-    else { frames.pop(); got[e.n+1] = e.v; msg = e.n === 4 ? `<span class="ret">fact(4) renvoie 24.</span> La pile est vide : calcul terminé.` : `<span class="ret">fact(${e.n}) renvoie ${e.v}</span> : on dépile, et fact(${e.n+1}) peut finir son calcul.`; }
-  }
-  $("#stk").innerHTML = frames.map((n,i) => { const top = i === frames.length-1;
-    const ex = n === 0 ? "fact(0) → 1" : got[n] !== undefined ? `fact(${n}) → ${n} × ${got[n]}` : `fact(${n}) → ${n} × fact(${n-1}) …`;
-    return `<div class="fr ${top?'top':''}">${ex}</div>`; }).join("");
-  $("#say").innerHTML = msg + `<br><small style="color:var(--dim)">Hauteur de pile : ${frames.length}</small>`;
-  $("#sNext").disabled = sk >= EV.length;
+/* ---- animations du chapitre ---- */
+const W = {};
+W.rang = (() => { const N = 6; let k = 0; const EV = [];
+  for (let i = N; i >= 2; i--) EV.push({t:"q", i}); EV.push({t:"base"}); for (let i = 2; i <= N; i++) EV.push({t:"a", i});
+  function draw(){ const asked = new Set(), known = {}; let act = null, msg = "L'élève 6 veut connaître son rang, mais il ne voit que l'élève 5…";
+    for (let j = 0; j < k; j++){ const e = EV[j];
+      if (e.t === "q"){ asked.add(e.i); act = e.i - 1; msg = `Élève ${e.i} → élève ${e.i-1} : « Quel est ton rang ? »`; }
+      else if (e.t === "base"){ known[1] = 1; act = 1; msg = "Élève 1 : « Personne devant moi : mon rang est 1. »  ← cas de base"; }
+      else { known[e.i] = e.i; act = e.i; msg = `Élève ${e.i} : « Mon rang = 1 + ${e.i-1} = ${e.i} »`; } }
+    $("#rang").innerHTML = Array.from({length:N}, (_, x) => { const i = x + 1;
+      return `<div class="kid ${act===i?'act':''} ${known[i]?'ok':''} ${asked.has(i)&&!known[i]?'wait':''}"><svg viewBox="0 0 40 52" aria-hidden="true"><circle cx="20" cy="12" r="9"/><path d="M4 52q0-27 16-27t16 27z"/></svg><b>${known[i] ?? "?"}</b><small>élève ${i}</small></div>`; }).join("");
+    $("#rmsg").textContent = msg; $("#rNext").disabled = k >= EV.length; }
+  return {init(){ k = 0; draw(); $("#rNext").onclick = () => { if (k < EV.length){ k++; draw(); } }; $("#rReset").onclick = () => { k = 0; draw(); }; },
+          fwd(){ if (k < EV.length){ k++; draw(); return true; } return false; }}; })();
+
+W.pile = (() => { const EV = []; for (let n = 4; n >= 0; n--) EV.push({t:"call", n}); { let v = 0; EV.push({t:"ret", n:0, v:0}); for (let n = 1; n <= 4; n++){ v += n; EV.push({t:"ret", n, v}); } }
+  let k = 0;
+  function draw(){ const fr = [], got = {}; let msg = "On appelle somme(4).";
+    for (let i = 0; i < k; i++){ const e = EV[i];
+      if (e.t === "call"){ fr.push(e.n); msg = e.n === 0 ? "somme(0) : cas de base, on ne rappelle plus." : `somme(${e.n}) attend le résultat de somme(${e.n-1}) : on empile.`; }
+      else { fr.pop(); got[e.n+1] = e.v; msg = e.n === 4 ? "somme(4) renvoie 10. Tous les appels sont terminés." : `somme(${e.n}) renvoie ${e.v} : on dépile, somme(${e.n+1}) peut finir son calcul.`; } }
+    $("#stk").innerHTML = fr.map((n, i) => `<div class="fr ${i===fr.length-1?'top':''}">${n===0 ? "somme(0) → 0" : got[n] !== undefined ? `somme(${n}) → ${n} + ${got[n]}` : `somme(${n}) → ${n} + somme(${n-1}) …`}</div>`).join("");
+    $("#say").textContent = msg; $("#sNext").disabled = k >= EV.length; }
+  return {init(){ k = 0; draw(); $("#sNext").onclick = () => { if (k < EV.length){ k++; draw(); } }; $("#sReset").onclick = () => { k = 0; draw(); }; },
+          fwd(){ if (k < EV.length){ k++; draw(); return true; } return false; }}; })();
+
+W.fib = (() => { const nodes = [], post = []; let leaf = 0, k = 0;
+  function build(n, d){ const o = {n, d, kids:[], i:nodes.length}; nodes.push(o); if (n >= 2) o.kids = [build(n-1, d+1), build(n-2, d+1)]; o.v = n < 2 ? n : o.kids[0].v + o.kids[1].v; post.push(o); return o; }
+  function place(o){ if (!o.kids.length) o.x = leaf++; else { o.kids.forEach(place); o.x = (o.kids[0].x + o.kids[1].x) / 2; } }
+  place(build(4, 0)); const M = nodes.length, T = 2 * M, maxd = Math.max(...nodes.map(o => o.d));
+  const cnt = {}; nodes.forEach(o => cnt[o.n] = (cnt[o.n] || 0) + 1);
+  function draw(){ const shown = Math.min(k, M), done = new Set(k > M ? post.slice(0, k - M).map(o => o.i) : []);
+    const cur = k >= 1 && k <= M ? nodes[k-1].i : (k > M && k <= T ? post[k-M-1].i : -1), all = k >= T;
+    const X = o => 55 + o.x * 100, Y = o => 26 + o.d * 70, Wd = 110 + (leaf - 1) * 100, H = 52 + maxd * 70;
+    let svg = `<svg viewBox="0 0 ${Wd} ${H}" class="tree" role="img" aria-label="Arbre des appels de fib(4)">`;
+    for (const o of nodes) for (const c of o.kids) if (c.i < shown) svg += `<line x1="${X(o)}" y1="${Y(o)+17}" x2="${X(c)}" y2="${Y(c)-17}"/>`;
+    for (const o of nodes) if (o.i < shown){ const dn = done.has(o.i), rep = all && o.n >= 2 && cnt[o.n] > 1;
+      svg += `<g class="nd ${dn?'dn':''} ${rep?'rep':''} ${o.i===cur?'cur':''}"><rect x="${X(o)-47}" y="${Y(o)-17}" width="94" height="34" rx="17"/><text x="${X(o)}" y="${Y(o)+6}">${dn ? `fib(${o.n})=${o.v}` : `fib(${o.n})`}</text></g>`; }
+    $("#fibt").innerHTML = svg + "</svg>";
+    let msg = "On appelle fib(4).";
+    if (k >= 1 && k <= M){ const o = nodes[k-1]; msg = o.n < 2 ? `fib(${o.n}) : cas de base, renvoie ${o.n}.` : `fib(${o.n}) lance deux appels : fib(${o.n-1}) et fib(${o.n-2}).`; }
+    else if (k > M && k < T){ const o = post[k-M-1]; msg = `fib(${o.n}) renvoie ${o.v}.`; }
+    else if (all) msg = "fib(4) = 3. Regardez en rose : fib(2) a été calculé 2 fois !";
+    $("#fmsg").textContent = msg; $("#fNext").disabled = all; }
+  return {init(){ k = 0; draw(); $("#fNext").onclick = () => { if (k < T){ k++; draw(); } }; $("#fAll").onclick = () => { k = T; draw(); }; $("#fReset").onclick = () => { k = 0; draw(); }; },
+          fwd(){ if (k < T){ k++; draw(); return true; } return false; }}; })();
+
+W.arbre = (() => { let p = 1, ang = 28, ro = null;
+  function draw(){ const c = $("#cv"); if (!c) return; const r = c.getBoundingClientRect(); if (!r.width) return;
+    const dpr = window.devicePixelRatio || 1; c.width = r.width * dpr; c.height = r.height * dpr;
+    const g = c.getContext("2d"); if (!g) return; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineCap = "round"; let n = 0;
+    const br = (x, y, len, a, d) => { if (d === 0) return; n++;
+      const x2 = x + len * Math.sin(a), y2 = y - len * Math.cos(a);
+      g.strokeStyle = d === 1 && p > 2 ? "#a6dba0" : (d >= p - 1 ? "#c9a77c" : "#ecebe3"); g.lineWidth = Math.max(1.2, d * 1.6);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
+      br(x2, y2, len * 0.72, a - ang * Math.PI / 180, d - 1); br(x2, y2, len * 0.72, a + ang * Math.PI / 180, d - 1); };
+    br(r.width / 2, r.height - 8, r.height * 0.3, 0, p);
+    $("#arbInfo").textContent = p === 0 ? "profondeur 0 : cas de base, rien n'est dessiné" : `${n} branche${n > 1 ? "s" : ""} dessinée${n > 1 ? "s" : ""}`;
+    $("#prof").value = p; $("#profv").textContent = p; }
+  return {init(){ p = 1; $("#prof").oninput = e => { p = +e.target.value; draw(); }; $("#ang").oninput = e => { ang = +e.target.value; draw(); };
+            if (ro) ro.disconnect(); ro = new ResizeObserver(draw); ro.observe($("#cv")); draw(); },
+          fwd(){ if (p < 9){ p++; draw(); return true; } return false; }}; })();
+
+W.ping = (() => { let n = 4, k = 0, EV = [];
+  function build(){ EV = []; let f = "pair"; for (let m = n; m >= 0; m--){ EV.push({t:"c", f, m}); f = f === "pair" ? "impair" : "pair"; }
+    const v = EV[EV.length-1].f === "pair"; for (let j = EV.length - 2; j >= 0; j--) EV.push({t:"r", j, v}); }
+  function draw(){ const rows = [], res = {}; let msg = `On appelle est_pair(${n}).`;
+    for (let i = 0; i < k; i++){ const e = EV[i];
+      if (e.t === "c"){ rows.push(e); if (e.m === 0){ res[rows.length-1] = e.f === "pair"; msg = `est_${e.f}(0) : cas de base, renvoie ${e.f === "pair" ? "True" : "False"}.`; }
+        else msg = `est_${e.f}(${e.m}) appelle est_${e.f === "pair" ? "impair" : "pair"}(${e.m-1}).`; }
+      else { res[e.j] = e.v; msg = `est_${EV[e.j].f}(${EV[e.j].m}) renvoie ${e.v ? "True" : "False"}.`; } }
+    $("#ping").innerHTML = rows.map((e, i) => `<div class="pp ${e.f}"><span>est_${e.f}(${e.m})</span>${i in res ? `<b>${res[i] ? "True" : "False"}</b>` : ""}</div>`).join("");
+    $("#pmsg").textContent = msg; $("#pNext").disabled = k >= EV.length; }
+  return {init(){ k = 0; build(); draw(); $("#pNext").onclick = () => { if (k < EV.length){ k++; draw(); } }; $("#pReset").onclick = () => { k = 0; draw(); };
+            for (const b of document.querySelectorAll("#pN button")){ b.classList.toggle("on", +b.dataset.n === n); b.onclick = () => { n = +b.dataset.n; k = 0; build(); draw(); for (const x of document.querySelectorAll("#pN button")) x.classList.toggle("on", x === b); }; } },
+          fwd(){ if (k < EV.length){ k++; draw(); return true; } return false; }}; })();
+
+/* ---- prédire puis révéler ---- */
+let pv = new Set();
+function initPred(rows){ pv = new Set(); const w = document.createElement("div"); w.className = "pred";
+  w.innerHTML = `<p class="cap">Prédire, puis toucher pour révéler</p>` + rows.map((r, i) => `<button class="pr" data-i="${i}"><code>${esc(r[0])}</code><span class="arrow">→</span><span class="res">?</span></button>`).join("");
+  $("#body").appendChild(w); w.onclick = e => { const b = e.target.closest(".pr"); if (b) showPred(+b.dataset.i); }; }
+function showPred(i){ const r = STEPS[st.step].pred[i], b = document.querySelector(`.pr[data-i="${i}"]`); if (!b || pv.has(i)) return; pv.add(i);
+  b.classList.add("on"); if (r[2]) b.classList.add("err"); b.querySelector(".res").textContent = r[1]; }
+function predNext(){ const n = STEPS[st.step].pred.length; for (let i = 0; i < n; i++) if (!pv.has(i)) return showPred(i); }
+
+/* ---- quiz éclair ---- */
+let qi = 0, qa = false, qscore = 0;
+function initQuiz(){ qi = 0; qa = false; qscore = 0; drawQuiz(); }
+function drawQuiz(){ const z = QUIZ[qi];
+  $("#quiz").innerHTML = `<p class="qn">Question ${qi+1} / ${QUIZ.length}</p><h4>${esc(z.q).replace(/\n/g, "<br>")}</h4><div class="opts">${z.o.map((o, i) => `<button data-o="${i}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div><p class="fb" id="fb"></p><div class="row"><button class="ok" id="qNext" hidden>${qi < QUIZ.length-1 ? "Question suivante" : "Voir le bilan"}</button></div>`;
+  $("#quiz .opts").onclick = e => { const b = e.target.closest("button"); if (b && !qa) answerQuiz(+b.dataset.o); };
+  $("#qNext").onclick = quizNext; }
+function answerQuiz(k){ const z = QUIZ[qi]; qa = true; if (k === z.c) qscore++;
+  document.querySelectorAll("#quiz .opts button").forEach((b, i) => { if (i === z.c) b.classList.add("good"); else if (i === k) b.classList.add("bad"); else b.classList.add("dim"); });
+  const fb = $("#fb"); fb.className = "fb " + (k === z.c ? "yes" : "no"); fb.textContent = (k === z.c ? "Bravo ! " : "Pas tout à fait. ") + z.e; $("#qNext").hidden = false; }
+function quizNext(){ if (qi < QUIZ.length-1){ qi++; qa = false; drawQuiz(); return; }
+  $("#quiz").innerHTML = `<div class="done"><span class="chalk">${qscore} / ${QUIZ.length}</span><p>bonnes réponses pour la classe</p><button id="qAgain">Recommencer le quiz</button></div>`; $("#qAgain").onclick = initQuiz; qi = QUIZ.length; }
+function quizForward(){ if (qi >= QUIZ.length) return false; if (!qa){ answerQuiz(QUIZ[qi].c); qscore--; return true; } quizNext(); return true; }
+
+/* ---- code exécutable (Python dans le navigateur) ---- */
+const PYV = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+let pyP = null;
+function loadPy(){ if (!pyP) pyP = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = PYV + "pyodide.js";
+    sc.onload = () => window.loadPyodide({indexURL: PYV}).then(py => { py.runPython(RUNNER); res(py); }, rej); sc.onerror = () => rej(new Error("réseau")); document.head.appendChild(sc); })
+    .catch(e => { pyP = null; throw e; });
+  return pyP; }
+const RUNNER = `import ast
+def _run(src):
+    g = {"__name__": "__main__"}
+    try:
+        tree = ast.parse(src)
+        last = None
+        if tree.body and isinstance(tree.body[-1], ast.Expr):
+            last = ast.Expression(tree.body.pop().value)
+        exec(compile(tree, "<cours>", "exec"), g)
+        if last is not None:
+            v = eval(compile(last, "<cours>", "eval"), g)
+            if v is not None:
+                print(repr(v))
+    except Exception as e:
+        print("⚠ " + type(e).__name__ + ": " + str(e))`;
+function decorate(pre){ const src = pre.textContent; pre.innerHTML = hl(src); if (!pre.hasAttribute("data-run")) return;
+  const w = document.createElement("div"); w.className = "code"; pre.replaceWith(w);
+  w.innerHTML = `<div class="bar"><span>Python</span><button class="edit">Modifier</button><button class="run">▶ Exécuter</button></div>`;
+  w.appendChild(pre); const out = document.createElement("div"); out.className = "out"; out.hidden = true; w.appendChild(out);
+  let ta = null;
+  w.querySelector(".edit").onclick = e => { if (ta){ pre.innerHTML = hl(ta.value); ta.replaceWith(pre); ta = null; e.target.textContent = "Modifier"; return; }
+    ta = document.createElement("textarea"); ta.value = pre.textContent; ta.spellcheck = false; ta.rows = Math.max(4, ta.value.split("\n").length + 1); pre.replaceWith(ta); ta.focus(); e.target.textContent = "Terminer"; };
+  w.querySelector(".run").onclick = async () => { const code = ta ? ta.value : pre.textContent; out.hidden = false; out.className = "out wait"; out.textContent = "Chargement de Python… (quelques secondes la première fois)";
+    try { const py = await loadPy(); const buf = []; py.setStdout({batched: t => buf.push(t)}); py.setStderr({batched: t => buf.push(t)});
+      py.globals.set("_src", code); py.runPython("_run(_src)"); const t = buf.join("\n");
+      out.className = "out" + (t.includes("⚠") ? " err" : ""); out.textContent = t || "(rien n'est affiché)"; }
+    catch(e){ out.className = "out err"; out.textContent = "Python n'a pas pu se charger : il faut une connexion internet."; } };
 }
 
 /* ---- tirage ---- */
@@ -384,8 +630,8 @@ const CHIPS = [
  ["Exercice type CNC", "Propose un court exercice de niveau concours (CNC) sur cette notion : énoncé seul, en 2 ou 3 questions progressives."]
 ];
 $("#chips").innerHTML = CHIPS.map((c,i) => `<button data-c="${i}">${c[0]}</button>`).join("");
-const SYS = `Tu es l'assistant pédagogique d'un professeur d'informatique de CPGE (MPSI, Maroc, préparation au CNC), pendant un cours projeté au tableau devant la classe. Chapitre : Récursivité.
-Règles : réponds en français, brièvement (120 mots au plus), avec des phrases lisibles de loin. Pas de Markdown (ni **, ni #) ; des tirets en début de ligne sont permis. Le code éventuel est du Python 3 simple, sans bibliothèque, placé entre \`\`\` et \`\`\`. Rigueur : définitions exactes, complexités justes. Si tu dépasses le programme de première année, écris « (hors-programme) ».
+const SYS = `Tu es l'assistant pédagogique d'un professeur d'informatique de CPGE (MPSI, Maroc, préparation au CNC), pendant un cours projeté au tableau devant la classe. Chapitre : Récursivité (définition d'une fonction récursive, concept de récursion, exemples simples, types de récursivité : simple, double, mutuelle). Public : élèves de PREMIÈRE année de CPGE, débutants en Python. Exemples très simples et concrets, pas d'analyse de complexité, pas de notions avancées. La terminaison par variant et la complexité ne sont pas au programme de ce chapitre.
+Règles : réponds en français, brièvement (120 mots au plus), avec des phrases lisibles de loin. Pas de Markdown (ni **, ni #) ; des tirets en début de ligne sont permis. Le code éventuel est du Python 3 simple, sans bibliothèque, placé entre \`\`\` et \`\`\`. Rigueur : définitions exactes. Si tu dépasses le programme de première année, écris « (hors-programme) ».
 Les élèves sont désignés uniquement par leur numéro : n'invente jamais de nom.
 Outils : tirer_eleve (désigne un élève au hasard, sans répétition dans le tour), lancer_chrono (temps de réflexion en secondes), aller_a_etape (affiche l'étape numéro 1 à ${STEPS.length}). Utilise-les quand le professeur le demande ou quand c'est naturel.`;
 const TOOLS = [
@@ -459,7 +705,10 @@ $("#askf").onsubmit = e => { e.preventDefault(); ask($("#inp").value); };
 const drawOpen = () => $("#ovDraw").classList.contains("show");
 function forward(){
   if (drawOpen()) return $("#pt").click();                                  // › pendant un tirage : +1 point
-  if (STEPS[st.step].stack && sk < EV.length){ sk++; return drawStack(); }  // fait avancer la pile d'appels
+  if (STEPS[st.step].w && W[STEPS[st.step].w].fwd()) return;  // fait avancer l'animation
+  const cs = STEPS[st.step];
+  if (cs.pred && pv.size < cs.pred.length) return predNext();             // révèle la prédiction suivante
+  if (cs.quiz && quizForward()) return;                                    // quiz : réponse puis question suivante
   if (!$("#ans").classList.contains("show")) return reveal();               // 1er appui : révèle la réponse
   go(st.step+1);                                                            // 2e appui : étape suivante
 }
@@ -485,7 +734,7 @@ $("#mTab").onclick = () => { const m = $(".main"), on = m.classList.toggle("ia")
 { let x0 = null, y0 = 0; const sl = $(".board");
   sl.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
   sl.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest("pre,.scroll")) (dx < 0 ? forward : backward)(); }, {passive:true}); }
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest("pre,.scroll,textarea,.code")) (dx < 0 ? forward : backward)(); }, {passive:true}); }
 go(st.step);
 }
 </script>
