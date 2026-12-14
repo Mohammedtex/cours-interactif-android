@@ -177,6 +177,7 @@ pre .k{color:var(--blue);font-weight:600}pre .c{color:#7f8f88;font-style:italic}
 .nd rect{fill:#24302b;stroke:var(--ink);stroke-width:2}.nd text{fill:var(--ink);font:600 15px "JetBrains Mono",monospace;text-anchor:middle}
 .nd text.v{fill:var(--ok);font-weight:700}.nd.cur rect{stroke:var(--chalk);fill:#f3d36b22}.nd.dn rect{stroke:var(--ok)}.nd.dn text{fill:var(--ok)}
 .nd.rep rect{stroke:var(--pink);fill:#f08ea62a}
+.fig{position:relative}.arbre-fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .arbre-fig{min-height:300px;border-radius:14px;background:#0f1513;border:1px solid var(--line)}
 .sliders{display:grid;gap:8px;margin-top:10px}.sliders label{display:flex;align-items:center;gap:12px;font-size:15px}
 .sliders input{flex:1;accent-color:var(--chalk)}.sliders b{color:var(--chalk);min-width:1.5em}
@@ -185,6 +186,15 @@ pre .k{color:var(--blue);font-weight:600}pre .c{color:#7f8f88;font-style:italic}
 .pp{display:flex;justify-content:space-between;gap:10px;width:62%;border:2px solid var(--blue);border-radius:12px;padding:6px 14px;font:16px "JetBrains Mono",monospace;animation:up .3s}
 .pp.impair{margin-left:auto;border-color:var(--pink)}.pp b{color:var(--ok)}
 table.sum td{color:var(--ink)}table.sum td:last-child{color:var(--ink);font-weight:400}
+.sol.hid{display:none}
+.solbtn{display:block;margin:10px 0;border:1.5px dashed var(--chalk);background:#f3d36b10;color:var(--chalk);font-weight:700}
+.solbtn.mini{display:inline-flex;align-items:center;min-height:34px;margin:4px 0 4px 6px;padding:0 12px;font-size:14px;vertical-align:middle}
+span.sol{display:inline;color:var(--ok);font-weight:700;margin-left:6px;animation:up .3s}div.sol{animation:up .35s}
+.pb{border:1px solid #9cc8e655;border-radius:14px;padding:12px 18px;margin:10px 0;background:#9cc8e60c}
+.pb b.t{display:block;font-family:Caveat,cursive;font-size:1.4em;color:var(--blue)}
+.pbs{display:grid;gap:4px}
+.qs{margin:8px 0;padding-left:1.4em}.qs li{margin:.5em 0}
+.arbre-fig.wide{min-height:clamp(300px,46vh,520px)}.sliders.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .mbar{display:none}
 @media(max-width:700px){
 .top{padding:8px 12px;gap:8px}.brand h1{font-size:28px}.brand span{display:none}
@@ -288,18 +298,18 @@ const STEPS = [
   q:"Quelle règle chaque élève applique-t-il ?",
   a:"« Mon rang = 1 + le rang de l'élève devant moi », sauf le premier, qui sait directement que son rang est 1. Voilà une définition récursive !"},
  {kind:"Définition", title:"Fonction récursive",
-  body:`<div class="box"><b class="t">Définition</b>Une fonction est <em>récursive</em> lorsqu'elle s'appelle elle-même. Elle contient toujours :<ul><li>un <em>cas de base</em>, résolu directement, sans appel récursif ;</li><li>un <em>appel récursif</em> sur un problème <em>plus petit</em>, qui se rapproche du cas de base.</li></ul></div><div class="recipe"><div><b>1</b>Quel est le cas le plus simple ?<span>→ le cas de base</span></div><div><b>2</b>Si je sais résoudre un problème un peu plus petit, comment résoudre le mien ?<span>→ l'appel récursif</span></div></div>`,
+  body:`<div class="box"><b class="t">Définition</b>Une fonction est <em>récursive</em> lorsqu'elle s'appelle elle-même. Elle contient toujours :<ul><li>un <em>cas de base</em>, résolu directement, sans appel récursif ;</li><li>un <em>appel récursif</em> sur un problème <em>plus petit</em>, qui se rapproche du cas de base.</li></ul></div><div class="recipe"><div><b>1</b>Quel est le cas le plus simple ?<span class="sol">→ le cas de base</span></div><div><b>2</b>Si je sais résoudre un problème un peu plus petit, comment résoudre le mien ?<span class="sol">→ l'appel récursif</span></div></div>`,
   q:"Dans l'activité de la file, quel est le cas de base ? et l'appel récursif ?",
   a:"Cas de base : le premier élève (rang 1). Appel récursif : demander son rang à l'élève devant, soit un problème avec une personne de moins."},
  {kind:"Premier exemple", title:"Le compte à rebours",
-  body:`<pre data-py data-run>def compte_a_rebours(n):
+  body:`<div class="pb"><b class="t">Problème</b>Écrire une fonction <code>compte_a_rebours(n)</code> qui affiche les nombres de n jusqu'à 1, puis « Décollage ! ».<br>Exemple : <code>compte_a_rebours(3)</code> affiche 3, 2, 1, Décollage !</div><ol class="qs"><li>Que doit faire <code>compte_a_rebours(0)</code> ? <span class="sol">Afficher « Décollage ! » et s'arrêter : c'est le cas de base.</span></li><li>Après avoir affiché 3, que reste-t-il à faire ? <span class="sol">Un compte à rebours à partir de 2 : <code>compte_a_rebours(2)</code>, un problème plus petit.</span></li></ol><div class="sol" data-l="Afficher le code"><pre data-py data-run>def compte_a_rebours(n):
     if n == 0:                    # cas de base
         print("Décollage !")
     else:
         print(n)
         compte_a_rebours(n - 1)   # appel sur un problème plus petit
 
-compte_a_rebours(3)</pre><p>Essayez <em>Modifier</em> : remplacez 3 par 10, puis exécutez.</p>`,
+compte_a_rebours(3)</pre><p>Essayez <em>Modifier</em> : remplacez 3 par 10, puis exécutez.</p></div>`,
   pred:[["compte_a_rebours(3)","3, 2, 1, Décollage !"],["compte_a_rebours(0)","Décollage !"],["compte_a_rebours(1)","1, Décollage !"]],
   q:"Que se passerait-il si on écrivait compte_a_rebours(n) au lieu de compte_a_rebours(n - 1) ?",
   a:"Le problème ne diminue jamais : les appels ne s'arrêtent pas et Python finit par une erreur (RecursionError)."},
@@ -324,48 +334,37 @@ compte_a_rebours2(3)</pre>`,
   q:"Combien d'appels de somme sont en attente au maximum pendant le calcul de somme(4) ?",
   a:"5 appels en même temps : somme(4), somme(3), somme(2), somme(1) et somme(0)."},
  {kind:"Récursivité simple", title:"Un seul appel récursif",
-  body:`<div class="box"><b class="t">Récursivité simple</b>Chaque exécution de la fonction fait <em>au plus un</em> appel récursif.</div><pre data-py data-run>def factorielle(n):
+  body:`<div class="box"><b class="t">Récursivité simple</b>Chaque exécution de la fonction fait <em>au plus un</em> appel récursif.</div><div class="pbs"><div class="pb"><b class="t">Problème 1 · Factorielle</b>n! = 1 × 2 × … × n, et 0! = 1. Comment écrire n! à l'aide de (n − 1)! ? <span class="sol">n! = n × (n − 1)!</span><div class="sol" data-l="Afficher le code"><pre data-py data-run>def factorielle(n):
     if n == 0:
         return 1
     return n * factorielle(n - 1)
 
-def puissance(x, n):
+print(factorielle(5))</pre></div></div><div class="pb"><b class="t">Problème 2 · Puissance</b>Calculer xⁿ sans utiliser **. Que vaut x⁰ ? Comment écrire xⁿ à l'aide de xⁿ⁻¹ ? <span class="sol">x⁰ = 1 et xⁿ = x × xⁿ⁻¹</span><div class="sol" data-l="Afficher le code"><pre data-py data-run>def puissance(x, n):
     if n == 0:
         return 1
     return x * puissance(x, n - 1)
 
-def nb_chiffres(n):
+print(puissance(2, 10))</pre></div></div><div class="pb"><b class="t">Problème 3 · Nombre de chiffres</b>Combien de chiffres a 2026 ? Que devient 2026 // 10 ? Quand s'arrêter ? <span class="sol">2026 // 10 = 202 : on retire un chiffre à chaque fois. On s'arrête quand n &lt; 10 (un seul chiffre).</span><div class="sol" data-l="Afficher le code"><pre data-py data-run>def nb_chiffres(n):
     """Nombre de chiffres d'un entier n >= 0."""
     if n < 10:
         return 1
     return 1 + nb_chiffres(n // 10)
 
-print(factorielle(5), puissance(2, 10), nb_chiffres(2026))</pre>`,
+print(nb_chiffres(2026))</pre></div></div></div>`,
   pred:[["factorielle(5)","120"],["puissance(2, 10)","1024"],["nb_chiffres(2026)","4"],["nb_chiffres(7)","1"]],
   q:"Pour nb_chiffres, pourquoi n // 10 est-il « plus petit » que n ?",
   a:"n // 10 retire le dernier chiffre : 2026 devient 202. Le nombre perd un chiffre à chaque appel, jusqu'à n'en avoir plus qu'un (cas de base)."},
- {kind:"Récursivité double", title:"Deux appels récursifs : les lapins de Fibonacci", w:"fib",
-  body:`<div class="box"><b class="t">Récursivité double</b>Une exécution de la fonction fait <em>deux</em> appels récursifs. Fibonacci : 0, 1, 1, 2, 3, 5, 8, 13… chaque terme est la somme des deux précédents.</div><div class="cols"><div><pre data-py data-run>def fib(n):
+ {kind:"Récursivité double", title:"Les lapins de Fibonacci", w:"fib",
+  body:`<div class="pb"><b class="t">Problème</b>Chaque mois, chaque couple de lapins adultes donne naissance à un nouveau couple. Le nombre de couples suit la suite 0, 1, 1, 2, 3, 5, 8, 13… Écrire une fonction <code>fib(n)</code> qui renvoie le n-ième terme.</div><ol class="qs"><li>Quels sont les cas de base ? <span class="sol">fib(0) = 0 et fib(1) = 1.</span></li><li>Comment obtenir un terme à partir des précédents ? <span class="sol">Chaque terme est la somme des deux précédents : fib(n) = fib(n − 1) + fib(n − 2).</span></li><li>Combien d'appels récursifs fait alors fib(n) ? <span class="sol">Deux appels : c'est la <em>récursivité double</em>.</span></li></ol><div class="sol" data-l="Afficher la solution"><div class="cols"><div><pre data-py data-run>def fib(n):
     if n < 2:                          # fib(0) = 0, fib(1) = 1
         return n
     return fib(n - 1) + fib(n - 2)     # deux appels
 
-print(fib(6))</pre></div><div><div class="fig tree-fig" id="fibt"></div><p class="say" id="fmsg"></p><div class="row"><button class="ok" id="fNext">Appel suivant</button><button id="fAll">Tout afficher</button><button id="fReset">↺</button></div></div></div>`,
+print(fib(6))</pre></div><div><div class="fig tree-fig" id="fibt"></div><p class="say" id="fmsg"></p><div class="row"><button class="ok" id="fNext">Appel suivant</button><button id="fAll">Tout afficher</button><button id="fReset">↺</button></div></div></div></div>`,
   q:"Dans l'arbre des appels de fib(4), quel calcul est fait plusieurs fois ?",
   a:"fib(2) est calculé deux fois (et fib(1) trois fois). La récursivité double peut refaire les mêmes calculs."},
  {kind:"Application", title:"Faire pousser un arbre récursif", w:"arbre",
-  body:`<div class="cols"><div><p>Une branche = un tronc + <em>deux petites branches</em>, qui sont elles-mêmes des arbres. C'est de la récursivité double !</p><pre data-py>import turtle as t     # module de dessin (hors-programme)
-
-def arbre(longueur, profondeur):
-    if profondeur == 0:           # cas de base : rien à dessiner
-        return
-    t.forward(longueur)           # le tronc
-    t.left(30)
-    arbre(longueur * 0.7, profondeur - 1)   # branche gauche
-    t.right(60)
-    arbre(longueur * 0.7, profondeur - 1)   # branche droite
-    t.left(30)
-    t.backward(longueur)          # retour à la base</pre></div><div><div class="fig arbre-fig"><canvas id="cv"></canvas></div><div class="sliders"><label>Profondeur <b id="profv">1</b><input type="range" id="prof" min="0" max="10" value="1"></label><label>Angle<input type="range" id="ang" min="10" max="50" value="28"></label></div><p class="cap" id="arbInfo"></p></div></div>`,
+  body:`<p>Une branche = un tronc + <em>deux petites branches</em>, qui sont elles-mêmes des arbres. Appuyez sur <em>›</em> pour le faire pousser !</p><div class="fig arbre-fig wide"><canvas id="cv"></canvas></div><div class="sliders two"><label>Profondeur <b id="profv">1</b><input type="range" id="prof" min="0" max="10" value="1"></label><label>Angle<input type="range" id="ang" min="10" max="50" value="28"></label></div><p class="cap" id="arbInfo"></p>`,
   q:"Combien de branches dessine-t-on avec une profondeur 3 ?",
   a:"1 + 2 + 4 = 7 branches : le tronc, puis 2 branches, puis 4."},
  {kind:"Récursivité mutuelle", title:"Deux fonctions qui s'appellent l'une l'autre", w:"ping",
@@ -435,6 +434,7 @@ function go(i){
   save(); const s = STEPS[st.step];
   $("#kind").textContent = s.kind; $("#title").textContent = s.title; $("#body").innerHTML = s.body;
   for (const p of [...$("#body").querySelectorAll("pre[data-py]")]) decorate(p);
+  initSols();
   $("#q").innerHTML = `<b>Question</b>${esc(s.q)}`; $("#ans").textContent = s.a; $("#ans").classList.remove("show"); $("#rev").textContent = "Révéler";
   $("#prev").disabled = st.step === 0; $("#next").disabled = st.step === STEPS.length-1;
   $(".slate").scrollTop = 0; renderDots();
@@ -520,6 +520,14 @@ W.ping = (() => { let n = 4, k = 0, EV = [];
   return {init(){ k = 0; build(); draw(); $("#pNext").onclick = () => { if (k < EV.length){ k++; draw(); } }; $("#pReset").onclick = () => { k = 0; draw(); };
             for (const b of document.querySelectorAll("#pN button")){ b.classList.toggle("on", +b.dataset.n === n); b.onclick = () => { n = +b.dataset.n; k = 0; build(); draw(); for (const x of document.querySelectorAll("#pN button")) x.classList.toggle("on", x === b); }; } },
           fwd(){ if (k < EV.length){ k++; draw(); return true; } return false; }}; })();
+
+/* ---- solutions masquées ---- */
+function initSols(){ for (const el of document.querySelectorAll("#body .sol")){ el.classList.add("hid");
+  const b = document.createElement("button"); b.className = "solbtn" + (el.tagName === "SPAN" ? " mini" : "");
+  b.textContent = el.dataset.l || (el.tagName === "SPAN" ? "Réponse" : "Afficher la solution");
+  b.onclick = () => showSol(el); el._b = b; el.before(b); } }
+function showSol(el){ el.classList.remove("hid"); if (el._b){ el._b.remove(); el._b = null; } }
+function nextSol(){ const el = document.querySelector("#body .sol.hid"); if (!el) return false; showSol(el); el.scrollIntoView({block:"nearest", behavior:"smooth"}); return true; }
 
 /* ---- prédire puis révéler ---- */
 let pv = new Set();
@@ -705,6 +713,7 @@ $("#askf").onsubmit = e => { e.preventDefault(); ask($("#inp").value); };
 const drawOpen = () => $("#ovDraw").classList.contains("show");
 function forward(){
   if (drawOpen()) return $("#pt").click();                                  // › pendant un tirage : +1 point
+  if (nextSol()) return;                                                   // solution suivante
   if (STEPS[st.step].w && W[STEPS[st.step].w].fwd()) return;  // fait avancer l'animation
   const cs = STEPS[st.step];
   if (cs.pred && pv.size < cs.pred.length) return predNext();             // révèle la prédiction suivante
