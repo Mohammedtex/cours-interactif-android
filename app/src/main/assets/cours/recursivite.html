@@ -207,6 +207,10 @@ span.sol{display:inline;color:var(--ok);font-weight:700;margin-left:6px;animatio
 .zexit.on{display:block}.zexit.hint{background:var(--board2);color:var(--ink);border-color:var(--chalk)}
 @media(max-width:700px){#zoomBtn,#aiBtn{display:none}}
 @media(prefers-reduced-motion:reduce){#zw{transition:none}}
+.body.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(22px,2.6vw,48px);max-width:none;align-items:start}
+.body.duo>.col{min-width:0}.body.duo>.col>:first-child{margin-top:0}
+.body .pbs{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
+.body .pbs .pb{margin:0}
 .mbar{display:none}
 @media(max-width:700px){
 .top{padding:8px 12px;gap:8px}.brand h1{font-size:28px}.brand span{display:none}
@@ -447,6 +451,7 @@ function go(i){
   st.step = Math.max(0, Math.min(STEPS.length-1, i));
   if (!st.seen.includes(st.step)) st.seen.push(st.step);
   save(); const s = STEPS[st.step];
+  if (typeof annulerFit === "function") annulerFit();
   $("#kind").textContent = s.kind; $("#title").textContent = s.title; $("#body").innerHTML = s.body;
   for (const p of [...$("#body").querySelectorAll("pre[data-py]")]) decorate(p);
   initSols();
@@ -456,6 +461,7 @@ function go(i){
   if (s.w) W[s.w].init(); if (s.pred) initPred(s.pred); if (s.quiz) initQuiz();
   const sl = $(".slate"); sl.classList.remove("enter"); void sl.offsetWidth; sl.classList.add("enter");
   $("#progbar").style.width = ((st.step + 1) / STEPS.length * 100) + "%";
+  if (typeof annulerFit === "function"){ annulerFit(); requestAnimationFrame(fit); }
 }
 function reveal(){ const a = $("#ans"); a.classList.toggle("show"); $("#rev").textContent = a.classList.contains("show") ? "Masquer" : "Révéler"; }
 
@@ -797,6 +803,26 @@ $("#zoomBtn").onclick = toggleCadre; zx.onclick = unzoom;
     const t = hit && (hit.closest(".code,pre,.box,.pb,.recipe>div,.goals>div,.traps>div,.ex>div,.pr,table,.fig,.file,.stackw,.ping,.qs li,.quiz,li,p,h2") || hit);
     if (t){ const b = t.getBoundingClientRect(); zoomTo({left: b.left - 12, top: b.top - 12, width: b.width + 24, height: b.height + 24}); } else setCadre(false); });
 }
+
+/* ---- mise en page intelligente : deux colonnes puis réduction si la séquence déborde ---- */
+let fitDuo = false, fitZoom = 1, fitBusy = false;
+const VISUEL = ".code,pre,div.sol,.solbtn:not(.mini),.pred,.fig,.stackw,.file,.ping,.quiz,.scroll,.traps,.ex";
+const deborde = () => $("#zw").scrollHeight > $(".slate").clientHeight + 2;
+function annulerFit(){ const b = $("#body");
+  if (fitDuo){ const kids = [...b.querySelectorAll(":scope > .col > *")]; b.replaceChildren(...kids); b.classList.remove("duo"); }
+  b.style.zoom = ""; fitDuo = false; fitZoom = 1; }
+function fit(){ if (fitBusy || zoomed) return; fitBusy = true;
+  try {
+    const b = $("#body"), sl = $(".slate");
+    if (sl.clientWidth >= 1050 && !fitDuo && deborde()){
+      const kids = [...b.children], i = kids.findIndex(el => el.matches(VISUEL));
+      if (i > 0){ const g = document.createElement("div"), d = document.createElement("div"); g.className = d.className = "col";
+        g.append(...kids.slice(0, i)); d.append(...kids.slice(i)); b.append(g, d); b.classList.add("duo"); fitDuo = true; } }
+    while (deborde() && fitZoom > 0.8){ fitZoom = Math.round((fitZoom - 0.05) * 100) / 100; b.style.zoom = fitZoom; }
+  } finally { fitBusy = false; } }
+function refit(){ annulerFit(); fit(); }
+new ResizeObserver(() => requestAnimationFrame(fit)).observe($("#body"));
+addEventListener("resize", () => { clearTimeout(refit.h); refit.h = setTimeout(refit, 150); });
 
 go(st.step);
 }
