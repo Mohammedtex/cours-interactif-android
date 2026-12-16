@@ -195,6 +195,18 @@ span.sol{display:inline;color:var(--ok);font-weight:700;margin-left:6px;animatio
 .pbs{display:grid;gap:4px}
 .qs{margin:8px 0;padding-left:1.4em}.qs li{margin:.5em 0}
 .arbre-fig.wide{min-height:clamp(300px,46vh,520px)}.sliders.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.main.noai{grid-template-columns:minmax(0,1fr)}
+@media(min-width:701px){.main.noai .agent{display:none}}
+#aiBtn.on,#zoomBtn.on{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+.slate{scrollbar-gutter:stable}.slate.zoomed{overflow:hidden}
+#zw{transform-origin:0 0;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.veil{position:absolute;left:0;right:0;display:none;z-index:6;cursor:crosshair;touch-action:none;background:#0000001f}
+.veil.on{display:block}
+.sel{position:absolute;border:3px dashed var(--chalk);border-radius:10px;background:#f3d36b14;pointer-events:none;box-shadow:0 0 0 9999px #00000055}
+.zexit{position:absolute;top:18px;right:22px;z-index:7;display:none;background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700;box-shadow:0 6px 20px #0008}
+.zexit.on{display:block}.zexit.hint{background:var(--board2);color:var(--ink);border-color:var(--chalk)}
+@media(max-width:700px){#zoomBtn,#aiBtn{display:none}}
+@media(prefers-reduced-motion:reduce){#zw{transition:none}}
 .mbar{display:none}
 @media(max-width:700px){
 .top{padding:8px 12px;gap:8px}.brand h1{font-size:28px}.brand span{display:none}
@@ -224,7 +236,9 @@ body{padding-bottom:84px}
       <button class="ring" id="ring" title="Pause / reprise"><b id="clk">—</b></button>
       <button class="pre" data-s="30">30 s</button><button class="pre" data-s="60">1 min</button><button class="pre" data-s="180">3 min</button>
     </div>
+    <button id="zoomBtn" title="Zoomer sur une partie du tableau (touche Z)">Zoom</button>
     <button id="cls">Classe</button>
+    <button id="aiBtn" aria-pressed="false" title="Afficher ou masquer l'assistant (touche A)">Assistant</button>
     <button class="draw" id="drawBtn">Qui répond ?</button>
     <button id="fs" title="Plein écran">⛶</button>
   </header>
@@ -232,17 +246,17 @@ body{padding-bottom:84px}
 
   <div class="main">
     <section class="board" aria-live="polite">
-      <div class="slate">
+      <div class="slate"><div id="zw">
         <p class="kind chalk" id="kind"></p>
         <h2 id="title"></h2>
         <div class="body" id="body"></div>
-      </div>
+      </div></div>
       <div class="qband">
         <div class="q" id="q"></div>
         <div class="nav"><button id="rev">Révéler</button><button id="prev" aria-label="Étape précédente">←</button><button class="next" id="next">Suivant →</button></div>
         <div class="ans" id="ans"></div>
       </div>
-      <p class="demo">Contenu de démonstration · <span class="keys">Télécommande : <kbd>›</kbd> réponse puis suite · <kbd>‹</kbd> retour · <kbd>▶</kbd> plein écran · <kbd>□</kbd> qui répond ? · <kbd>R</kbd> réponse · <kbd>C</kbd> chrono 1 min</span></p>
+      <p class="demo">Contenu de démonstration · <span class="keys">Télécommande : <kbd>›</kbd> réponse puis suite · <kbd>‹</kbd> retour · <kbd>▶</kbd> plein écran · <kbd>□</kbd> qui répond ? · <kbd>R</kbd> réponse · <kbd>C</kbd> chrono 1 min · <kbd>Z</kbd> zoom · <kbd>A</kbd> assistant</span></p>
     </section>
 
     <aside class="agent">
@@ -429,6 +443,7 @@ function renderDots(){
   $("#dots").innerHTML = STEPS.map((s,i) => `<button class="${i===st.step?'on':''} ${st.seen.includes(i)?'seen':''}" data-i="${i}" title="${esc(s.kind)}">${i+1}</button>`).join("");
 }
 function go(i){
+  if (typeof unzoom === "function") unzoom();
   st.step = Math.max(0, Math.min(STEPS.length-1, i));
   if (!st.seen.includes(st.step)) st.seen.push(st.step);
   save(); const s = STEPS[st.step];
@@ -712,6 +727,7 @@ $("#askf").onsubmit = e => { e.preventDefault(); ask($("#inp").value); };
 /* ---- télécommande de présentation (‹ › = PageUp/PageDown ou flèches, ▶ = F5/Échap, □ = « . » ou « b ») ---- */
 const drawOpen = () => $("#ovDraw").classList.contains("show");
 function forward(){
+  if (unzoom()) return;                                                    // quitte d'abord le zoom
   if (drawOpen()) return $("#pt").click();                                  // › pendant un tirage : +1 point
   if (nextSol()) return;                                                   // solution suivante
   if (STEPS[st.step].w && W[STEPS[st.step].w].fwd()) return;  // fait avancer l'animation
@@ -727,7 +743,7 @@ document.addEventListener("keydown", e => {
   const lk = $("#lastKey"); if (lk) lk.textContent = (e.shiftKey ? "Maj + " : "") + (e.key === " " ? "Espace" : e.key);
   const k = e.key, typing = e.target && e.target.closest && e.target.closest("input,textarea");
   if (k === "F5"){ e.preventDefault(); return fullscreen(); }               // jamais de rechargement de la page
-  if (k === "Escape"){ closeOv(); return; }
+  if (k === "Escape"){ closeOv(); unzoom(); return; }
   if (k === "PageDown"){ e.preventDefault(); return forward(); }
   if (k === "PageUp"){ e.preventDefault(); return backward(); }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -735,7 +751,7 @@ document.addEventListener("keydown", e => {
   if (l === "arrowright"){ e.preventDefault(); forward(); }
   else if (l === "arrowleft"){ e.preventDefault(); backward(); }
   else if (k === "." || l === "b"){ e.preventDefault(); draw(); }           // bouton écran noir : qui répond ?
-  else if (l === "t") draw(); else if (l === "r") reveal(); else if (l === "c") startTimer(60);
+  else if (l === "z") toggleCadre(); else if (l === "a") toggleAI(); else if (l === "t") draw(); else if (l === "r") reveal(); else if (l === "c") startTimer(60);
 });
 /* ---- mobile : barre du bas, onglets, glissement ---- */
 $("#mBack").onclick = backward; $("#mFwd").onclick = forward; $("#mDraw").onclick = draw;
@@ -744,6 +760,44 @@ $("#mTab").onclick = () => { const m = $(".main"), on = m.classList.toggle("ia")
   sl.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
   sl.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
     if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest("pre,.scroll,textarea,.code")) (dx < 0 ? forward : backward)(); }, {passive:true}); }
+/* ---- assistant repliable ---- */
+const KA = "cours-assistant-ouvert";
+function setAI(open){ $(".main").classList.toggle("noai", !open); $("#aiBtn").classList.toggle("on", open); $("#aiBtn").setAttribute("aria-pressed", String(open));
+  try { localStorage.setItem(KA, open ? "1" : "0"); } catch(e) {} }
+function toggleAI(){ unzoom(); setAI($(".main").classList.contains("noai")); }
+{ let o = false; try { o = localStorage.getItem(KA) === "1"; } catch(e) {} setAI(o); }
+$("#aiBtn").onclick = toggleAI;
+
+/* ---- zoom sur une partie du tableau ---- */
+let cadreOn = false, zoomed = false;
+const zw = $("#zw"), sl = $(".slate"), veil = document.createElement("div"), zx = document.createElement("button");
+veil.className = "veil"; zx.className = "zexit"; $(".board").append(veil, zx);
+function setCadre(on){ cadreOn = on; $("#zoomBtn").classList.toggle("on", on || zoomed);
+  if (on){ veil.style.top = sl.offsetTop + "px"; veil.style.height = sl.clientHeight + "px"; veil.innerHTML = ""; }
+  veil.classList.toggle("on", on);
+  zx.className = "zexit" + (on ? " on hint" : zoomed ? " on" : "");
+  zx.textContent = on ? "Tracez un cadre, ou touchez un bloc · Échap pour annuler" : "Quitter le zoom · Échap"; }
+function zoomTo(r){ const s0 = sl.getBoundingClientRect(), z = zw.getBoundingClientRect(), pad = 28;
+  const k = Math.max(1.15, Math.min(4, (s0.width - 2*pad) / r.width, (s0.height - 2*pad) / r.height));
+  const cx = r.left + r.width/2 - z.left, cy = r.top + r.height/2 - z.top;
+  const tx = s0.left + s0.width/2 - z.left - cx * k, ty = s0.top + s0.height/2 - z.top - cy * k;
+  sl.classList.add("zoomed"); zw.style.transform = `translate(${tx}px,${ty}px) scale(${k})`; zoomed = true; setCadre(false); }
+function unzoom(){ if (!zoomed && !cadreOn) return false; zw.style.transform = ""; sl.classList.remove("zoomed"); zoomed = false; setCadre(false); return true; }
+function toggleCadre(){ if (zoomed || cadreOn) unzoom(); else setCadre(true); }
+$("#zoomBtn").onclick = toggleCadre; zx.onclick = unzoom;
+{ let p0 = null, box = null;
+  veil.addEventListener("pointerdown", e => { e.preventDefault(); veil.setPointerCapture(e.pointerId); const v = veil.getBoundingClientRect();
+    p0 = {x: e.clientX, y: e.clientY, l: v.left, t: v.top}; box = document.createElement("div"); box.className = "sel"; veil.appendChild(box); });
+  veil.addEventListener("pointermove", e => { if (!p0) return; const x = Math.min(p0.x, e.clientX), y = Math.min(p0.y, e.clientY);
+    Object.assign(box.style, {left: (x - p0.l) + "px", top: (y - p0.t) + "px", width: Math.abs(e.clientX - p0.x) + "px", height: Math.abs(e.clientY - p0.y) + "px"}); });
+  veil.addEventListener("pointerup", e => { if (!p0) return; const w = Math.abs(e.clientX - p0.x), h = Math.abs(e.clientY - p0.y);
+    const r = {left: Math.min(p0.x, e.clientX), top: Math.min(p0.y, e.clientY), width: w, height: h}; p0 = null;
+    if (w > 24 && h > 16) return zoomTo(r);
+    const hit = document.elementsFromPoint(e.clientX, e.clientY).find(el => el !== veil && zw.contains(el));   // un simple clic : zoom sur le bloc touché
+    const t = hit && (hit.closest(".code,pre,.box,.pb,.recipe>div,.goals>div,.traps>div,.ex>div,.pr,table,.fig,.file,.stackw,.ping,.qs li,.quiz,li,p,h2") || hit);
+    if (t){ const b = t.getBoundingClientRect(); zoomTo({left: b.left - 12, top: b.top - 12, width: b.width + 24, height: b.height + 24}); } else setCadre(false); });
+}
+
 go(st.step);
 }
 </script>
