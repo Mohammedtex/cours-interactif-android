@@ -179,6 +179,21 @@ pre .k{color:var(--blue);font-weight:600}pre .c{color:#7f8f88;font-style:italic}
 .body.duo>.col{min-width:0}.body.duo>.col>:first-child{margin-top:0}
 .body .pbs{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
 .body .pbs .pb{margin:0}
+/* place verticale : en-tête compact, pied masqué sur les écrans bas */
+@media(max-width:1800px){
+.top{gap:8px 12px;padding:8px 14px}.brand h1{font-size:30px}.brand span{display:none}
+.dots{gap:4px}.dots button{width:30px;min-height:30px;font-size:13px}
+.top>button,.top .clock .pre{min-height:38px;padding:0 11px;font-size:15px}.draw{font-size:16px!important}
+.ring{width:46px;height:46px}.ring b{width:38px;height:38px;font-size:12px}}
+@media(max-width:1450px){#fs,.clock .pre[data-s="180"]{display:none}.dots button{width:27px;min-height:27px;font-size:12px}.dots{gap:3px}}
+@media(max-height:1000px){.demo{display:none}}
+.slate{padding:clamp(16px,2.2vw,42px) clamp(22px,3.2vw,64px) 12px}
+.kind{font-size:24px}.slate h2{font-size:clamp(30px,2.9vw,54px);margin:0 0 12px}
+.qband{padding:10px clamp(22px,3.2vw,64px) 12px}.qband .q{font-size:clamp(17px,1.2vw,22px)}
+@media(max-width:1500px){.board{margin:10px 12px}}
+.dots button{width:32px;min-height:32px;font-size:13px}.dots{gap:4px}
+@media(max-width:2100px){.brand span{display:none}}
+@media(max-width:1500px){.clock .pre[data-s="30"]{display:none}.dots button{width:25px;min-height:25px;font-size:11.5px}.dots{gap:2px}.top>button{padding:0 9px}}
 .mbar{display:none}
 @media(max-width:700px){
 .top{padding:8px 12px;gap:8px}.brand h1{font-size:28px}.brand span{display:none}
@@ -228,7 +243,7 @@ body{padding-bottom:84px}
         <div class="nav"><button id="rev">Révéler</button><button id="prev" aria-label="Étape précédente">←</button><button class="next" id="next">Suivant →</button></div>
         <div class="ans" id="ans"></div>
       </div>
-      <p class="demo">Contenu de démonstration · <span class="keys">Télécommande : <kbd>›</kbd> réponse puis suite · <kbd>‹</kbd> retour · <kbd>▶</kbd> plein écran · <kbd>□</kbd> qui répond ? · <kbd>R</kbd> réponse · <kbd>C</kbd> chrono 1 min · <kbd>Z</kbd> zoom · <kbd>A</kbd> assistant</span></p>
+      <p class="demo"><span class="keys">Télécommande : <kbd>›</kbd> réponse puis suite · <kbd>‹</kbd> retour · <kbd>▶</kbd> plein écran · <kbd>□</kbd> qui répond ? · <kbd>R</kbd> réponse · <kbd>C</kbd> chrono 1 min · <kbd>Z</kbd> zoom · <kbd>A</kbd> assistant</span></p>
     </section>
 
     <aside class="agent">
@@ -345,7 +360,7 @@ print(aire_cadre(5, 3))</pre>`,
   q:"Pourquoi aire_carre n'est-elle pas utilisable dans le programme principal ?",
   a:"Elle est définie dans aire_cadre : elle n'existe que pendant l'exécution de aire_cadre (NameError à l'extérieur)."},
  {kind:"Erreurs classiques", title:"Les pièges à éviter",
-  body:`<div class="traps"><div><code>print</code> au lieu de <code>return</code><span>la fonction affiche, mais renvoie None</span></div><div><code>f</code> au lieu de <code>f()</code><span>sans parenthèses, la fonction n'est pas appelée</span></div><div><code>def f(a=1, b):</code><span>SyntaxError : le paramètre sans défaut d'abord</span></div><div><code>lambda x: return x</code><span>SyntaxError : pas de return dans une lambda</span></div><div><code>import math</code> puis <code>sqrt(2)</code><span>NameError : écrire math.sqrt(2)</span></div><div><code>def ajoute(x, L=[])</code><span>la même liste est partagée entre les appels</span></div></div><pre data-py data-run>def ajoute(x, L=[]):
+  body:`<div class="traps"><div><code>print</code> au lieu de <code>return</code><span>la fonction affiche, mais renvoie None</span></div><div><code>f</code> au lieu de <code>f()</code><span>sans parenthèses, la fonction n'est pas appelée</span></div><div><code>def f(a=1, b):</code><span>SyntaxError : le paramètre sans défaut d'abord</span></div><div><code>lambda x: return x</code><span>SyntaxError : pas de return dans une lambda</span></div><div><code>import math</code> puis <code>sqrt(2)</code><span>NameError : écrire math.sqrt(2)</span></div></div><p class="cap">Le piège le plus surprenant : une valeur par défaut mutable.</p><pre data-py data-run>def ajoute(x, L=[]):
     L.append(x)
     return L
 
@@ -669,24 +684,33 @@ $("#zoomBtn").onclick = toggleCadre; zx.onclick = unzoom;
     if (t){ const b = t.getBoundingClientRect(); zoomTo({left: b.left - 12, top: b.top - 12, width: b.width + 24, height: b.height + 24}); } else setCadre(false); });
 }
 
-/* ---- mise en page intelligente : deux colonnes puis réduction si la séquence déborde ---- */
+/* ---- mise en page intelligente : on essaie plusieurs découpages, on garde le plus compact, puis on réduit si besoin ---- */
 let fitDuo = false, fitZoom = 1, fitBusy = false;
-const VISUEL = ".code,pre,div.sol,.solbtn:not(.mini),.pred,.fig,.stackw,.file,.ping,.quiz,.scroll,.traps,.ex";
+const ZOOM_MIN = 0.76, ZOOM_MAX = 1.3;
 const deborde = () => $("#zw").scrollHeight > $(".slate").clientHeight + 2;
 function annulerFit(){ const b = $("#body");
   if (fitDuo){ const kids = [...b.querySelectorAll(":scope > .col > *")]; b.replaceChildren(...kids); b.classList.remove("duo"); }
   b.style.zoom = ""; fitDuo = false; fitZoom = 1; }
+function decouper(b, kids, i){ const g = document.createElement("div"), d = document.createElement("div"); g.className = d.className = "col";
+  g.append(...kids.slice(0, i)); d.append(...kids.slice(i)); b.replaceChildren(g, d); b.classList.add("duo"); }
 function fit(){ if (fitBusy || zoomed) return; fitBusy = true;
   try {
-    const b = $("#body"), sl = $(".slate");
-    if (sl.clientWidth >= 1050 && !fitDuo && deborde()){
-      const kids = [...b.children], i = kids.findIndex(el => el.matches(VISUEL));
-      if (i > 0){ const g = document.createElement("div"), d = document.createElement("div"); g.className = d.className = "col";
-        g.append(...kids.slice(0, i)); d.append(...kids.slice(i)); b.append(g, d); b.classList.add("duo"); fitDuo = true; } }
-    while (deborde() && fitZoom > 0.8){ fitZoom = Math.round((fitZoom - 0.05) * 100) / 100; b.style.zoom = fitZoom; }
+    const b = $("#body"), sl = $(".slate"), zw = $("#zw"), large = sl.clientWidth >= 1500;
+    if (!deborde() && !large) return;
+    const kids = [...b.children], h0 = zw.scrollHeight;
+    if (sl.clientWidth >= 1000 && kids.length > 1){
+      let best = {h: h0, i: 0};
+      for (let i = 1; i < kids.length; i++){ decouper(b, kids, i); const h = zw.scrollHeight; if (h < best.h - 12) best = {h, i}; }
+      b.replaceChildren(...kids); b.classList.remove("duo");
+      // deux colonnes si ça évite le défilement, ou, sur grand écran, si ça libère nettement de la hauteur
+      if (best.i && (h0 > sl.clientHeight || best.h < h0 * 0.85)){ decouper(b, kids, best.i); fitDuo = true; } }
+    if (deborde()){ while (deborde() && fitZoom > ZOOM_MIN){ fitZoom = Math.round((fitZoom - 0.04) * 100) / 100; b.style.zoom = fitZoom; } }
+    else if (large){   // grand écran : on agrandit tant que tout reste visible
+      while (fitZoom < ZOOM_MAX){ const z = Math.round((fitZoom + 0.05) * 100) / 100; b.style.zoom = z; if (deborde()){ b.style.zoom = fitZoom; break; } fitZoom = z; } }
   } finally { fitBusy = false; } }
-function refit(){ annulerFit(); fit(); }
-new ResizeObserver(() => requestAnimationFrame(fit)).observe($("#body"));
+function refit(){ if (zoomed) return; annulerFit(); fit(); }
+{ const ro = new ResizeObserver(() => requestAnimationFrame(() => { if (deborde() && fitZoom > ZOOM_MIN) refit(); }));
+  ro.observe($("#body")); ro.observe($(".slate")); }
 addEventListener("resize", () => { clearTimeout(refit.h); refit.h = setTimeout(refit, 150); });
 
 go(st.step);
