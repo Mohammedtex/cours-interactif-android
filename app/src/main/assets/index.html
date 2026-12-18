@@ -31,7 +31,8 @@ button{margin-top:14px;width:100%;max-width:720px;min-height:56px;border-radius:
 {
 const COURS = [
   ["cours/fonctions.html", "Fonctions (suite)", "Appel, arguments par défaut, assertions, modules, lambda, fonctions imbriquées"],
-  ["cours/recursivite.html", "Récursivité", "Définition, cas de base, récursivité simple, double et mutuelle"]
+  ["cours/recursivite.html", "Récursivité", "Définition, cas de base, récursivité simple, double et mutuelle"],
+  ["cours/programmation-dynamique.html", "Programmation dynamique · PSI", "Triangle d'entiers, mémorisation, Top-Down et Bottom-Up, rendu de monnaie, sac à dos"]
 ];
 document.getElementById("list").innerHTML = COURS.map(c => `<a class="c" href="${c[0]}"><b>${c[1]}</b><span>${c[2]}</span></a>`).join("");
 document.getElementById("remote").onclick = () => { if (window.Android) window.Android.ouvrirTelecommande(); };
