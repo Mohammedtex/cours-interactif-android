@@ -226,6 +226,17 @@ span.sol{display:inline;color:var(--ok);font-weight:700;margin-left:6px;animatio
 .dots button{width:32px;min-height:32px;font-size:13px}.dots{gap:4px}
 @media(max-width:2100px){.brand span{display:none}}
 @media(max-width:1500px){.clock .pre[data-s="30"]{display:none}.dots button{width:25px;min-height:25px;font-size:11.5px}.dots{gap:2px}.top>button{padding:0 9px}}
+.comp{display:grid;gap:14px;margin:10px 0 14px}
+.cbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;font:15px "JetBrains Mono",monospace}.cbar .track{grid-column:1/-1}.cbar b.r{color:var(--pink)}.cbar b.g{color:var(--ok)}
+.cbar .track{height:22px;border-radius:11px;background:#ffffff10;overflow:hidden}
+.cbar i{display:block;height:100%;border-radius:11px;transition:width .5s ease}.cbar i.rec{background:var(--pink)}.cbar i.it{background:var(--ok)}
+.cbar b{white-space:nowrap;text-align:right;font-size:18px}
+.fr small{color:var(--dim);font-size:12px;margin-right:6px}
+.stepnum{display:none;font-weight:700;min-width:8.5em}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin-top:10px}
+.slist button{text-align:left;min-height:44px;display:flex;gap:10px;align-items:center}
+.slist button b{font:700 22px Caveat,cursive;color:var(--chalk);min-width:1.6em}.slist button.on{border-color:var(--chalk);background:#f3d36b18}
+@media(max-width:2300px){#dots{display:none}.stepnum{display:inline-flex;align-items:center}}
 .mbar{display:none}
 @media(max-width:700px){
 .top{padding:8px 12px;gap:8px}.brand h1{font-size:28px}.brand span{display:none}
@@ -251,6 +262,7 @@ body{padding-bottom:84px}
   <header class="top">
     <div class="brand"><h1 class="chalk">Récursivité</h1><span>1re année CPGE · Informatique</span></div>
     <nav class="dots" id="dots" aria-label="Étapes du cours"></nav>
+    <button class="stepnum" id="stepnum" title="Choisir une séquence"></button>
     <div class="clock" aria-label="Chronomètre">
       <button class="ring" id="ring" title="Pause / reprise"><b id="clk">—</b></button>
       <button class="pre" data-s="30">30 s</button><button class="pre" data-s="60">1 min</button><button class="pre" data-s="180">3 min</button>
@@ -308,6 +320,10 @@ body{padding-bottom:84px}
   </div>
 </div>
 
+<div class="ov" id="ovSteps" role="dialog" aria-modal="true" aria-label="Séquences">
+  <div class="card"><h3 class="chalk">Séquences</h3><div class="slist" id="slist"></div></div>
+</div>
+
 <div class="ov" id="ovCls" role="dialog" aria-modal="true" aria-label="Classe">
   <div class="card">
     <h3 class="chalk">La classe</h3>
@@ -323,7 +339,7 @@ body{padding-bottom:84px}
 {
 const STEPS = [
  {kind:"Objectifs", title:"Une fonction qui s'appelle elle-même",
-  body:`<div class="goals"><div><b>Définir</b><span>ce qu'est une fonction récursive</span></div><div><b>Comprendre</b><span>comment les appels s'enchaînent puis se dénouent</span></div><div><b>Écrire</b><span>des fonctions récursives simples</span></div><div><b>Distinguer</b><span>récursivité simple, double et mutuelle</span></div></div><p><b>Prérequis :</b> fonctions, if / else, return.</p>`,
+  body:`<div class="goals"><div><b>Définir</b><span>ce qu'est une fonction récursive</span></div><div><b>Comprendre</b><span>comment les appels s'enchaînent puis se dénouent</span></div><div><b>Écrire</b><span>des fonctions récursives simples</span></div><div><b>Distinguer</b><span>récursivité simple, double et mutuelle</span></div><div><b>Comparer</b><span>version itérative ou version récursive ?</span></div></div><p><b>Prérequis :</b> fonctions, if / else, return.</p>`,
   q:"Avez-vous déjà vu, en mathématiques, une suite définie à partir du terme précédent ?",
   a:"Oui : les suites récurrentes, par exemple u₀ = 1 et uₙ₊₁ = 2uₙ. La récursivité est la même idée, en programmation."},
  {kind:"Activité", title:"Quel est mon rang dans la file ?", w:"rang",
@@ -334,6 +350,10 @@ const STEPS = [
   body:`<div class="box"><b class="t">Définition</b>Une fonction est <em>récursive</em> lorsqu'elle s'appelle elle-même. Elle contient toujours :<ul><li>un <em>cas de base</em>, résolu directement, sans appel récursif ;</li><li>un <em>appel récursif</em> sur un problème <em>plus petit</em>, qui se rapproche du cas de base.</li></ul></div><div class="recipe"><div><b>1</b>Quel est le cas le plus simple ?<span class="sol">→ le cas de base</span></div><div><b>2</b>Si je sais résoudre un problème un peu plus petit, comment résoudre le mien ?<span class="sol">→ l'appel récursif</span></div></div>`,
   q:"Dans l'activité de la file, quel est le cas de base ? et l'appel récursif ?",
   a:"Cas de base : le premier élève (rang 1). Appel récursif : demander son rang à l'élève devant, soit un problème avec une personne de moins."},
+ {kind:"Lien avec les maths", title:"Récurrence et récursivité",
+  body:`<p>Vous connaissez déjà une idée très proche en mathématiques : le <em>raisonnement par récurrence</em>. Retrouvez l'équivalent de chaque élément.</p><div class="scroll"><table class="bind sum"><thead><tr><th>Récurrence (mathématiques)</th><th>Récursivité (informatique)</th></tr></thead><tbody><tr class="on"><td>initialisation</td><td><span class="sol">cas de base</span></td></tr><tr class="on"><td>hérédité</td><td><span class="sol">appel récursif</span></td></tr><tr class="on"><td>sert à <b>prouver</b> une propriété</td><td><span class="sol">sert à <b>calculer</b> un résultat</span></td></tr><tr class="on"><td>on <b>monte</b> de 0 vers n</td><td><span class="sol">on <b>descend</b> de n vers le cas de base</span></td></tr></tbody></table></div><div class="sol" data-l="Et les deux se rejoignent…"><div class="box"><b class="t">Le lien</b>Même structure, rôles différents. Et les deux se rejoignent : c'est <em>par récurrence</em> qu'on prouvera qu'une fonction récursive calcule le bon résultat (chapitre « Correction et terminaison »).</div></div>`,
+  q:"Avec u₀ = 1 et uₙ₊₁ = 2uₙ, comment une fonction récursive calcule-t-elle u₁₀ ?",
+  a:"Elle part de u(10), descend jusqu'à u(0) (cas de base), puis remonte les résultats : u₁₀ = 2¹⁰ = 1024."},
  {kind:"Premier exemple", title:"Le compte à rebours",
   body:`<div class="pb"><b class="t">Problème</b>Écrire une fonction <code>compte_a_rebours(n)</code> qui affiche les nombres de n jusqu'à 1, puis « Décollage ! ».<br>Exemple : <code>compte_a_rebours(3)</code> affiche 3, 2, 1, Décollage !</div><ol class="qs"><li>Que doit faire <code>compte_a_rebours(0)</code> ? <span class="sol">Afficher « Décollage ! » et s'arrêter : c'est le cas de base.</span></li><li>Après avoir affiché 3, que reste-t-il à faire ? <span class="sol">Un compte à rebours à partir de 2 : <code>compte_a_rebours(2)</code>, un problème plus petit.</span></li></ol><div class="sol" data-l="Afficher le code"><pre data-py data-run>def compte_a_rebours(n):
     if n == 0:                    # cas de base
@@ -358,14 +378,31 @@ compte_a_rebours2(3)</pre>`,
   pred:[["compte_a_rebours2(3)","Décollage !, 1, 2, 3"]],
   q:"Pourquoi l'ordre est-il inversé ?",
   a:"Chaque appel attend la fin de l'appel suivant avant d'afficher son n. Les affichages ont donc lieu au retour : du plus petit au plus grand."},
- {kind:"Comprendre", title:"Les appels s'empilent, puis se dénouent", w:"pile",
+ {kind:"Pile d'exécution", title:"Chaque appel a ses propres variables",
   body:`<pre data-py>def somme(n):
-    """Renvoie 1 + 2 + … + n."""
+    """Renvoie 1 + 2 + ... + n."""
     if n == 0:
         return 0
-    return n + somme(n - 1)</pre><div class="stackw"><div class="stack" id="stk"></div><div><p class="say" id="say"></p><div class="row"><button class="ok" id="sNext">Étape suivante</button><button id="sReset">Recommencer</button></div></div></div>`,
-  q:"Combien d'appels de somme sont en attente au maximum pendant le calcul de somme(4) ?",
-  a:"5 appels en même temps : somme(4), somme(3), somme(2), somme(1) et somme(0)."},
+    return n + somme(n - 1)</pre><p>Pendant le calcul de <code>somme(3)</code>, Python ne peut pas finir <code>3 + somme(2)</code> tant que <code>somme(2)</code> n'a pas répondu : il <em>met en attente</em> l'appel <code>somme(3)</code>.</p><div class="box"><b class="t">Pile d'exécution</b>Les appels en attente sont rangés dans une <em>pile d'exécution</em>. Chaque appel y occupe un <em>cadre</em> qui contient ses propres variables (ici n) et l'endroit où reprendre le calcul.<ul><li>Lors d'un <em>appel</em>, on empile un cadre au sommet.</li><li>Lors d'un <em>retour</em>, on dépile le cadre du sommet.</li></ul>Le dernier arrivé est le premier à se terminer, comme une pile d'assiettes.</div>`,
+  q:"Pendant somme(3), combien de variables n existent en même temps au maximum ? Ont-elles la même valeur ?",
+  a:"Quatre, une par cadre : n vaut 3, 2, 1 et 0. Chaque appel a sa propre variable n."},
+ {kind:"Pile d'exécution", title:"La pile, étape par étape", w:"pile",
+  body:`<p>Suivez l'état de la pile pendant le calcul de <code>somme(3)</code> : le sommet est en haut.</p><div class="stackw"><div class="stack" id="stk"></div><div><p class="say" id="say"></p><div class="row"><button class="ok" id="sNext">Étape suivante</button><button id="sReset">Recommencer</button></div></div></div>`,
+  q:"Quelle est la profondeur de récursion de somme(3) ? Et de somme(n) ?",
+  a:"4 cadres au maximum pour somme(3) (de somme(3) à somme(0)), et n + 1 pour somme(n)."},
+ {kind:"Pile d'exécution", title:"Les limites de la pile",
+  body:`<div class="box"><b class="t">Une pile de taille limitée</b>Chaque cadre occupe de la mémoire. Python limite la profondeur à environ <em>1000</em> appels : au-delà, il s'arrête avec l'erreur <code>RecursionError</code>.</div><pre data-py data-run>def somme(n):
+    if n == 0:
+        return 0
+    return n + somme(n - 1)
+
+import sys
+print(sys.getrecursionlimit())   # la limite de la pile
+print(somme(100))
+print(somme(5000))</pre>`,
+  pred:[["somme(100)","5050"],["somme(5000)","RecursionError : trop profond",1],["somme(-1)","RecursionError : cas de base jamais atteint",1]],
+  q:"Quelle différence entre l'erreur de somme(5000) et celle de somme(-1) ?",
+  a:"somme(5000) est juste mais trop profonde (5001 cadres, plus que la limite). somme(-1) ne rencontre jamais son cas de base : c'est une récursion infinie."},
  {kind:"Récursivité simple", title:"Problème 1 · La factorielle",
   body:`<div class="box"><b class="t">Récursivité simple</b>Chaque exécution de la fonction fait <em>au plus un</em> appel récursif.</div><div class="pb"><b class="t">Problème</b>n! = 1 × 2 × … × n, et 0! = 1. Écrire <code>factorielle(n)</code>.<ol class="qs"><li>Comment écrire n! à l'aide de (n − 1)! ? <span class="sol">n! = n × (n − 1)!</span></li><li>Quel est le cas de base ? <span class="sol">n = 0, qui renvoie 1.</span></li></ol></div><div class="sol" data-l="Afficher le code"><pre data-py data-run>def factorielle(n):
     if n == 0:
@@ -433,6 +470,32 @@ print(est_pair(4), est_impair(7), est_pair(7))</pre></div>`,
   pred:[["est_pair(4)","True"],["est_impair(7)","True"],["est_pair(7)","False"]],
   q:"Pourquoi faut-il un cas de base dans chacune des deux fonctions ?",
   a:"Selon la parité de n, la chaîne d'appels s'arrête sur est_pair(0) ou sur est_impair(0). Les deux cas doivent être prévus."},
+ {kind:"Itératif ou récursif ?", title:"Deux façons d'écrire la factorielle",
+  body:`<div class="cols"><div><p class="cap">Version itérative (une boucle)</p><pre data-py data-run>def fact_iter(n):
+    p = 1
+    for k in range(1, n + 1):
+        p = p * k
+    return p
+print(fact_iter(5))</pre></div><div><p class="cap">Version récursive (elle s'appelle elle-même)</p><pre data-py data-run>def fact(n):
+    if n == 0:
+        return 1
+    return n * fact(n - 1)
+print(fact(5))</pre></div></div><ol class="qs"><li>Laquelle recopie directement la définition n! = n × (n − 1)! ? <span class="sol">La version récursive.</span></li><li>Laquelle peut calculer la factorielle de 5000 sans erreur ? <span class="sol">La version itérative : la récursive dépasse la limite de la pile.</span></li></ol>`,
+  q:"Que contient la variable p au fil des tours de boucle ?",
+  a:"Le produit 1 × 2 × … × k déjà calculé ; à la fin de la boucle, p vaut n!."},
+ {kind:"Itératif ou récursif ?", title:"Fibonacci : le match", w:"comp",
+  body:`<div class="cols"><div><p class="cap">Version itérative</p><pre data-py data-run>def fib_iter(n):
+    a, b = 0, 1
+    for k in range(n):
+        a, b = b, a + b  # rang suivant
+    return a
+print(fib_iter(30))</pre></div><div><p class="cap">Déplacez le curseur : le travail des deux versions, côte à côte</p><div class="comp" id="comp"></div><div class="sliders"><label>n = <b id="compv">10</b><input type="range" id="compn" min="1" max="35" value="10"></label></div></div></div>`,
+  q:"Pour n = 30, combien d'appels fait fib récursive, et combien de tours fait fib_iter ?",
+  a:"2 692 537 appels contre 30 tours de boucle : la version récursive refait sans cesse les mêmes calculs."},
+ {kind:"Itératif ou récursif ?", title:"Que choisir ?",
+  body:`<div class="scroll"><table class="bind sum"><thead><tr><th></th><th>Itératif</th><th>Récursif</th></tr></thead><tbody><tr class="on"><td><b>Écriture</b></td><td>une boucle et des variables à mettre à jour</td><td><span class="sol">proche de la définition mathématique</span></td></tr><tr class="on"><td><b>Mémoire</b></td><td>quelques variables</td><td><span class="sol">un cadre dans la pile par appel en attente</span></td></tr><tr class="on"><td><b>Grandes valeurs</b></td><td>aucune limite de profondeur</td><td><span class="sol">RecursionError au-delà d'environ 1000</span></td></tr><tr class="on"><td><b>Risque</b></td><td>erreur dans la mise à jour des variables</td><td><span class="sol">oubli du cas de base, calculs refaits</span></td></tr></tbody></table></div><div class="sol" data-l="Que choisir ?"><div class="box"><b class="t">Que choisir ?</b>La <em>récursivité</em> quand le problème est récursif par nature (suites récurrentes, arbres, figures auto-similaires, tri fusion en 2<sup>e</sup> année). Une <em>boucle</em> quand un simple parcours suffit et que n peut être grand.</div></div>`,
+  q:"Pour dessiner un arbre, que choisir ? Et pour calculer 1 + 2 + … + 1 000 000 ?",
+  a:"L'arbre : la récursivité, car il est récursif par nature. La somme d'un million de termes : une boucle, car la récursion serait trop profonde pour la pile."},
  {kind:"Bilan", title:"Trois types de récursivité",
   body:`<div class="scroll"><table class="bind sum"><thead><tr><th>Type</th><th>Ce qui se passe</th><th>Exemple</th></tr></thead><tbody><tr class="on"><td><b>Simple</b></td><td>un seul appel récursif</td><td><code>factorielle(n − 1)</code></td></tr><tr class="on"><td><b>Double</b></td><td>deux appels récursifs dans la même exécution</td><td><code>fib(n − 1) + fib(n − 2)</code></td></tr><tr class="on"><td><b>Mutuelle</b></td><td>f appelle g, et g appelle f</td><td><code>est_pair</code> ↔ <code>est_impair</code></td></tr></tbody></table></div><div class="box"><b class="t">Toujours</b>Un cas de base, et des appels sur des problèmes plus petits qui y mènent.</div>`,
   q:"La fonction arbre (le dessin) est-elle simple, double ou mutuelle ?",
@@ -450,9 +513,9 @@ print(somme(2))</pre>`,
   body:`<div class="quiz" id="quiz"></div>`,
   q:"Quel type de récursivité vous semble le plus difficile ? Pourquoi ?",
   a:"Réponse libre : reprendre avec la classe l'animation correspondante (arbre de fib ou ping-pong)."},
- {kind:"Exercices", title:"Pour s'entraîner",
-  body:`<div class="ex"><div><b>Application (simple)</b>Écrire somme_chiffres(n), récursive, qui renvoie la somme des chiffres de n ≥ 0. Test : somme_chiffres(2026) == 10.</div><div><b>Approfondissement (double)</b>On monte un escalier de n marches, 1 ou 2 marches à la fois. Montrer que le nombre de façons vérifie e(n) = e(n − 1) + e(n − 2), avec e(1) = 1 et e(2) = 2. Écrire escalier(n). Test : escalier(4) == 5.</div><div><b>Type concours (mutuelle)</b>On pose u₀ = v₀ = 1, uₙ₊₁ = uₙ + 2vₙ et vₙ₊₁ = uₙ + vₙ. Écrire deux fonctions mutuellement récursives u(n) et v(n). Calculer u(3) et v(3) (17 et 12), puis u(n) / v(n) pour n = 10 : quel nombre célèbre reconnaissez-vous ?</div></div>`,
-  q:"Quel nombre approche u(n) / v(n) ?",
+ {kind:"Exercices", title:"Pour s'entraîner : TD 3 et TP 3",
+  body:`<div class="ex"><div><b>TD 3 · série d'exercices</b>7 exercices du plus simple au niveau concours : prédire un affichage, dessiner la pile, somme des chiffres en deux versions, reconnaître le type de récursivité, PGCD d'Euclide, l'escalier, deux suites qui approchent √2.</div><div><b>TP 3 · sur machine</b>Il suit le cours dans l'ordre : premières fonctions, observer la pile et sa limite, récursivité simple, double et mutuelle, puis le match itératif contre récursif.</div><div><b>Méthode, toujours la même</b>1. Le cas le plus simple ? 2. Le problème plus petit ? 3. Vérifier sur un petit exemple.</div></div>`,
+  q:"Dans l'exercice 7 du TD, quel nombre approche u(n) / v(n) ?",
   a:"√2 ≈ 1,41421… : déjà 17/12 ≈ 1,4167. C'est un lien avec les mathématiques (approximations de √2)."}
 ];
 
@@ -461,12 +524,14 @@ const QUIZ = [
  {q:"def f(n):\n    if n == 0: return 1\n    return 2 * f(n - 1)\nType de récursivité ?", o:["Simple","Double","Mutuelle","Pas récursive"], c:0, e:"Un seul appel récursif par exécution : récursivité simple (et f(3) vaut 8)."},
  {q:"def g(n):\n    if n < 2: return n\n    return g(n - 1) + g(n - 2)\nType de récursivité ?", o:["Simple","Double","Mutuelle","Pas récursive"], c:1, e:"Deux appels récursifs dans la même exécution : récursivité double."},
  {q:"ping(n) appelle pong(n − 1), et pong(n) appelle ping(n − 1). Type ?", o:["Simple","Double","Mutuelle","Impossible en Python"], c:2, e:"Deux fonctions qui s'appellent l'une l'autre : récursivité mutuelle."},
+ {q:"Que contient un cadre de la pile d'exécution ?", o:["Le code de la fonction","Les variables de l'appel et l'endroit où reprendre","Le résultat final","La liste de tous les appels"], c:1, e:"Chaque appel a son cadre : ses propres variables (comme n) et le point où reprendre le calcul."},
+ {q:"Pour calculer fib(100), quelle version choisir ?", o:["La version récursive","La version itérative","Elles sont aussi rapides","Aucune ne fonctionne"], c:1, e:"La version récursive ferait des milliards de milliards d'appels ; l'itérative fait 100 tours de boucle."},
  {q:"Que se passe-t-il s'il n'y a pas de cas de base ?", o:["La fonction renvoie 0","Les appels ne s'arrêtent pas : RecursionError","Python ajoute un cas de base","Rien de spécial"], c:1, e:"Sans cas de base, les appels s'empilent jusqu'à la limite de Python."},
  {q:"def h(n):\n    if n == 0: return 0\n    return n + h(n - 1)\nQue vaut h(3) ?", o:["3","5","6","Erreur"], c:2, e:"h(3) = 3 + 2 + 1 + 0 = 6."}
 ];
 
 const $ = s => document.querySelector(s);
-const KC = "cours-classe-v1", K = "cours-recursivite-v2";   // la classe est partagée entre tous les cours
+const KC = "cours-classe-v1", K = "cours-recursivite-v3";   // la classe est partagée entre tous les cours
 let st = {n:32, abs:[], pas:[], sc:{}, step:0, seen:[0]};
 try { const c = JSON.parse(localStorage.getItem(KC)); if (c && c.n) Object.assign(st, c); const p = JSON.parse(localStorage.getItem(K)); if (p) Object.assign(st, p); } catch(e) {}
 const save = () => { try { localStorage.setItem(KC, JSON.stringify({n:st.n, abs:st.abs, pas:st.pas, sc:st.sc})); localStorage.setItem(K, JSON.stringify({step:st.step, seen:st.seen})); } catch(e) {} };
@@ -477,6 +542,7 @@ const hl = code => code.split("\n").map(l => { const i = l.indexOf("#"); const a
 
 /* ---- steps ---- */
 function renderDots(){
+  { const sn = document.querySelector("#stepnum"); if (sn) sn.textContent = `Séquence ${st.step+1} / ${STEPS.length}`; }
   $("#dots").innerHTML = STEPS.map((s,i) => `<button class="${i===st.step?'on':''} ${st.seen.includes(i)?'seen':''}" data-i="${i}" title="${esc(s.kind)}">${i+1}</button>`).join("");
 }
 function go(i){
@@ -513,16 +579,27 @@ W.rang = (() => { const N = 6; let k = 0; const EV = [];
   return {init(){ k = 0; draw(); $("#rNext").onclick = () => { if (k < EV.length){ k++; draw(); } }; $("#rReset").onclick = () => { k = 0; draw(); }; },
           fwd(){ if (k < EV.length){ k++; draw(); return true; } return false; }}; })();
 
-W.pile = (() => { const EV = []; for (let n = 4; n >= 0; n--) EV.push({t:"call", n}); { let v = 0; EV.push({t:"ret", n:0, v:0}); for (let n = 1; n <= 4; n++){ v += n; EV.push({t:"ret", n, v}); } }
+W.pile = (() => { const N = 3, EV = []; for (let n = N; n >= 0; n--) EV.push({t:"call", n}); { let v = 0; EV.push({t:"ret", n:0, v:0}); for (let n = 1; n <= N; n++){ v += n; EV.push({t:"ret", n, v}); } }
   let k = 0;
-  function draw(){ const fr = [], got = {}; let msg = "On appelle somme(4).";
+  function draw(){ const fr = [], got = {}; let msg = `On appelle somme(${N}) : la pile est vide.`;
     for (let i = 0; i < k; i++){ const e = EV[i];
-      if (e.t === "call"){ fr.push(e.n); msg = e.n === 0 ? "somme(0) : cas de base, on ne rappelle plus." : `somme(${e.n}) attend le résultat de somme(${e.n-1}) : on empile.`; }
-      else { fr.pop(); got[e.n+1] = e.v; msg = e.n === 4 ? "somme(4) renvoie 10. Tous les appels sont terminés." : `somme(${e.n}) renvoie ${e.v} : on dépile, somme(${e.n+1}) peut finir son calcul.`; } }
-    $("#stk").innerHTML = fr.map((n, i) => `<div class="fr ${i===fr.length-1?'top':''}">${n===0 ? "somme(0) → 0" : got[n] !== undefined ? `somme(${n}) → ${n} + ${got[n]}` : `somme(${n}) → ${n} + somme(${n-1}) …`}</div>`).join("");
-    $("#say").textContent = msg; $("#sNext").disabled = k >= EV.length; }
+      if (e.t === "call"){ fr.push(e.n); msg = e.n === 0 ? "Appel somme(0) : cas de base, on ne rappelle plus." : `Appel somme(${e.n}) : on empile un cadre où n = ${e.n}. Il attend somme(${e.n-1}).`; }
+      else { fr.pop(); got[e.n+1] = e.v; msg = e.n === N ? `somme(${N}) renvoie ${e.v} : la pile est de nouveau vide.` : `somme(${e.n}) renvoie ${e.v} : on dépile, somme(${e.n+1}) reprend son calcul.`; } }
+    $("#stk").innerHTML = fr.map((n, i) => `<div class="fr ${i===fr.length-1?'top':''}"><small>n = ${n}</small> ${n===0 ? "somme(0) → 0" : got[n] !== undefined ? `somme(${n}) → ${n} + ${got[n]}` : `somme(${n}) → ${n} + somme(${n-1}) …`}</div>`).join("");
+    $("#say").textContent = msg + `  (hauteur de la pile : ${fr.length})`; $("#sNext").disabled = k >= EV.length; }
   return {init(){ k = 0; draw(); $("#sNext").onclick = () => { if (k < EV.length){ k++; draw(); } }; $("#sReset").onclick = () => { k = 0; draw(); }; },
           fwd(){ if (k < EV.length){ k++; draw(); return true; } return false; }}; })();
+
+W.comp = (() => { let n = 10;
+  const appels = m => { let a = 1, b = 1; for (let i = 2; i <= m; i++){ const c = 1 + a + b; a = b; b = c; } return m < 2 ? 1 : b; };   // appels(m) = 1 + appels(m-1) + appels(m-2)
+  const fmt = x => x.toLocaleString("fr-FR");
+  function draw(){ const r = appels(n), M = appels(35);
+    $("#comp").innerHTML = `<div class="cbar"><span>fib(${n}) récursive</span><b class="r">${fmt(r)} appels</b><div class="track"><i class="rec" style="width:100%"></i></div></div>`
+      + `<div class="cbar"><span>fib_iter(${n})</span><b class="g">${n} tour${n > 1 ? "s" : ""} de boucle</b><div class="track"><i class="it" style="width:${Math.max(0.8, n / r * 100)}%"></i></div></div>`
+      + `<p class="cap">${r > n ? `La version récursive fait ${fmt(Math.round(r / n))} fois plus de travail.` : "Pour n = 1, les deux versions font le même travail."}</p>`;
+    $("#compv").textContent = n; $("#compn").value = n; }
+  return {init(){ n = 10; $("#compn").oninput = e => { n = +e.target.value; draw(); }; draw(); },
+          fwd(){ if (n < 35){ n = Math.min(35, n + 5); draw(); return true; } return false; }}; })();
 
 W.fib = (() => { const nodes = [], post = []; let leaf = 0, k = 0;
   function build(n, d){ const o = {n, d, kids:[], i:nodes.length}; nodes.push(o); if (n >= 2) o.kids = [build(n-1, d+1), build(n-2, d+1)]; o.v = n < 2 ? n : o.kids[0].v + o.kids[1].v; post.push(o); return o; }
@@ -776,7 +853,7 @@ function forward(){
   if (!$("#ans").classList.contains("show")) return reveal();               // 1er appui : révèle la réponse
   go(st.step+1);                                                            // 2e appui : étape suivante
 }
-function backward(){ if (drawOpen() || $("#ovCls").classList.contains("show")) return closeOv(); go(st.step-1); }
+function backward(){ if (drawOpen() || $("#ovCls").classList.contains("show") || $("#ovSteps").classList.contains("show")) return closeOv(); go(st.step-1); }
 function fullscreen(){ try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); } catch(e) {} }
 document.addEventListener("keydown", e => {
   const lk = $("#lastKey"); if (lk) lk.textContent = (e.shiftKey ? "Maj + " : "") + (e.key === " " ? "Espace" : e.key);
@@ -799,6 +876,11 @@ $("#mTab").onclick = () => { const m = $(".main"), on = m.classList.toggle("ia")
   sl.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
   sl.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
     if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest("pre,.scroll,textarea,.code")) (dx < 0 ? forward : backward)(); }, {passive:true}); }
+/* ---- liste des séquences ---- */
+$("#stepnum").onclick = () => { $("#slist").innerHTML = STEPS.map((x, i) => `<button data-i="${i}" class="${i===st.step?'on':''}"><b>${i+1}</b><span>${esc(x.title)}</span></button>`).join("");
+  $("#ovSteps").classList.add("show"); };
+$("#slist").onclick = e => { const b = e.target.closest("button"); if (b){ closeOv(); go(+b.dataset.i); } };
+
 /* ---- assistant repliable ---- */
 const KA = "cours-assistant-ouvert";
 function setAI(open){ $(".main").classList.toggle("noai", !open); $("#aiBtn").classList.toggle("on", open); $("#aiBtn").setAttribute("aria-pressed", String(open));
