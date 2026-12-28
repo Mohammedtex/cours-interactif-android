@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminaison et correction — cours interactif</title>
+<meta name="claude:search" content="Cours interactif projeté en classe (CPGE 1re année) : isinstance et assert sur un exemple de guichet, puis terminaison et correction d'un algorithme, variant et invariant de boucle. Tableau noir, animations pas à pas, code Python exécutable, quiz, et fiches claires avec les phrases à recopier sur le polycopié.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, magistral, lisible du fond de la salle — un prof et son assistant au tableau.
+   IDEA: le tableau noir de la salle de classe, avec la craie et la console du professeur.
+   PICTURE: l'ardoise centrale où le cours s'écrit étape par étape ; la pile d'appels qui monte et redescend.
+   COLOUR and TYPE: ardoise vert-noir, craie blanche, craie jaune pour l'essentiel, craie rose pour l'action ; Caveat (craie) + Atkinson Hyperlegible + JetBrains Mono.
+   LAYOUT: barre de pilotage en haut, ardoise large à gauche, assistant IA à droite ; empilé sous 1000px. */
+:root{color-scheme:dark;--bg:#121816;--board:#1d2723;--board2:#24302b;--line:#3a4a43;--ink:#ecebe3;--dim:#a9b3ad;--chalk:#f3d36b;--pink:#f08ea6;--blue:#9cc8e6;--ok:#a6dba0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--board2);border-radius:10px;min-height:44px;padding:0 14px}
+button:hover{border-color:var(--dim)}
+:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.chalk{font-family:Caveat,cursive;font-weight:700;letter-spacing:.01em}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;min-height:640px}
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:12px max(2vw,14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;margin-right:auto}
+.brand h1{margin:0;font-size:clamp(30px,2.6vw,42px);line-height:1;color:var(--chalk)}
+.brand span{color:var(--dim);font-size:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:34px;min-height:34px;padding:0;border-radius:50%;font-size:14px;color:var(--dim)}
+.dots button.on{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+.dots button.seen{color:var(--ink)}
+.clock{display:flex;align-items:center;gap:6px}
+.ring{--p:0;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--chalk) calc(var(--p)*1turn),var(--line) 0);border:0;padding:0;min-height:0}
+.ring b{width:46px;height:46px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:600 14px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.ring.end{animation:flash .5s 6 alternate}
+@keyframes flash{to{background:var(--pink)}}
+.clock .pre{min-height:36px;padding:0 10px;font-size:14px}
+.draw{background:var(--pink);color:#2a1219;border-color:var(--pink);font-weight:700;font-size:18px;padding:0 20px}
+.draw:hover{border-color:#fff}
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);min-height:0}
+.board{position:relative;margin:16px;border-radius:18px;background:radial-gradient(120% 90% at 20% 0%,#26332d 0%,var(--board) 55%,#18211d 100%);box-shadow:inset 0 0 0 10px #2c2620,inset 0 0 0 12px #3b332a,0 18px 40px #0008;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.slate{flex:1;overflow:auto;padding:clamp(26px,3.4vw,56px) clamp(26px,4vw,72px) 18px}
+.kind{color:var(--pink);font-size:28px;margin:0}
+.slate h2{margin:2px 0 18px;font-size:clamp(34px,3.4vw,58px);line-height:1.05;text-wrap:balance;font-family:Caveat,cursive;font-weight:700}
+.body{font-size:clamp(18px,1.35vw,23px);max-width:62ch}
+.body p{margin:.4em 0 .8em}
+.body ul{padding-left:1.2em;margin:.4em 0}.body li{margin:.35em 0}
+.body em{color:var(--chalk);font-style:normal}
+.box{border:2px dashed #f3d36b99;border-radius:14px;padding:14px 20px;margin:14px 0;background:#f3d36b0d}
+.box b.t{display:block;font-family:Caveat,cursive;font-size:1.35em;color:var(--chalk)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;max-width:none}
+pre{margin:8px 0;background:#0f1513;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:15px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+@media(min-width:1500px){pre{font-size:17px}}
+pre .k{color:var(--blue);font-weight:600}pre .c{color:#7f8f88;font-style:italic}
+.cap{font-size:13px;color:var(--dim);margin:0 0 4px}
+/* call stack */
+.stackw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:end;margin-top:6px}
+.stack{display:flex;flex-direction:column-reverse;gap:6px;min-height:330px;justify-content:flex-start;border-bottom:3px solid var(--dim);padding:8px 0}
+.fr{border:2px solid var(--ink);border-radius:10px;padding:8px 14px;font:16px "JetBrains Mono",monospace;background:#ffffff08;animation:up .35s ease-out}
+.fr.top{border-color:var(--chalk);color:var(--chalk);background:#f3d36b14}
+@keyframes up{from{transform:translateY(-14px);opacity:0}}
+.bind{border-collapse:collapse;width:100%;margin:10px 0;font-size:clamp(17px,1.25vw,21px)}
+.bind th{text-align:left;color:var(--dim);font-weight:400;border-bottom:2px solid var(--dim);padding:6px 12px}
+.bind td{padding:8px 12px;border-bottom:1px solid var(--line);color:var(--dim)}
+.bind tr.on td{color:var(--ink);animation:up .3s}.bind tr.on td:last-child{color:var(--ok);font-weight:700}
+.bind tr.err td:last-child{color:var(--pink)}
+.say{font-size:clamp(18px,1.3vw,22px)}
+.say .ret{color:var(--ok);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+/* question band */
+.qband{border-top:1px dashed var(--line);padding:14px clamp(26px,4vw,72px) 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;background:#0000002e}
+.qband .q{font-size:clamp(18px,1.3vw,22px)}
+.qband .q b{color:var(--pink);font-family:Caveat,cursive;font-size:1.3em;margin-right:8px}
+.ans{grid-column:1/-1;color:var(--ok);font-size:clamp(17px,1.2vw,21px);display:none}
+.ans.show{display:block;animation:up .3s}
+.nav{display:flex;gap:8px}
+.nav .next{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+/* agent */
+.agent{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ahead{padding:14px 16px 8px;display:flex;align-items:center;gap:10px}
+.ahead h3{margin:0;font-size:30px;color:var(--chalk);line-height:1}
+.st{font-size:13px;color:var(--dim);margin-left:auto;display:flex;align-items:center;gap:6px}
+.st i{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.st.live i{background:var(--ok);box-shadow:0 0 0 4px #a6dba033}
+.log{flex:1;overflow:auto;padding:6px 16px 10px;display:flex;flex-direction:column;gap:10px}
+.m{border-radius:14px;padding:10px 14px;max-width:96%;font-size:16.5px;white-space:pre-line}
+.m.u{align-self:flex-end;background:#f08ea61f;border:1px solid #f08ea655}
+.m.a{background:var(--board2);border:1px solid var(--line)}
+.m.sys{align-self:center;font-size:13.5px;color:var(--dim);text-align:center;background:none;padding:2px 8px}
+.m pre{white-space:pre;font-size:14px}
+.m .tools{font-size:13px;color:var(--chalk);margin-top:4px}
+.m .spk{min-height:32px;font-size:13px;padding:0 10px;margin-top:6px}
+.empty{color:var(--dim);font-size:15px;padding:6px 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 16px 8px}
+.chips button{min-height:36px;font-size:14px;border-radius:999px;padding:0 12px}
+.ask{display:flex;gap:8px;padding:8px 16px 16px}
+.ask input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0f1513;padding:0 14px;font-size:16px}
+.ask .send{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+.mic.on{background:var(--pink);color:#2a1219}
+.note{font-size:12.5px;color:var(--dim);padding:0 16px 12px;margin:0}
+/* overlays */
+.ov{position:fixed;inset:0;background:#0b0f0dd9;display:none;place-items:center;z-index:9;padding:16px}
+.ov.show{display:grid}
+.card{background:var(--board);border:1px solid var(--line);border-radius:20px;padding:26px;width:min(720px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 80px #000a}
+.big{text-align:center}
+.big .lbl{color:var(--dim);font-size:20px}
+.num{font-family:Caveat,cursive;font-weight:700;font-size:clamp(150px,22vw,300px);line-height:.9;color:var(--chalk);font-variant-numeric:tabular-nums}
+.num.roll{color:var(--ink);opacity:.75}
+.big .meta{color:var(--dim);font-size:15px;margin:6px 0 18px}
+.big .row{justify-content:center}
+.ok{background:var(--ok);color:#13230f;border-color:var(--ok);font-weight:700}
+.card h3{margin:0 0 6px;font-size:36px;color:var(--chalk)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin:14px 0}
+.grid button{padding:0;min-height:50px;position:relative;font-weight:700}
+.grid button.abs{opacity:.35;text-decoration:line-through}
+.grid button.pas{background:#f08ea626;border-color:#f08ea688}
+.grid button sup{position:absolute;top:3px;right:5px;font-size:11px;color:var(--chalk)}
+.legend{font-size:13.5px;color:var(--dim)}
+.field{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.field input{width:90px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0f1513;padding:0 10px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--chalk);color:#1d2723;padding:10px 18px;border-radius:999px;font-weight:700;display:none;z-index:10}
+.toast.show{display:block;animation:up .3s}
+.keys{font-size:12.5px;color:var(--dim)}
+.keys kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font:12px "JetBrains Mono",monospace}
+.demo{font-size:12.5px;color:var(--dim);padding:0 clamp(26px,4vw,72px) 12px;margin:0}
+@media(max-width:1000px){.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.agent{border-left:0;border-top:1px solid var(--line);min-height:520px}.slate{overflow:visible}}
+@media(max-width:600px){.board{margin:10px;box-shadow:inset 0 0 0 6px #2c2620,0 10px 24px #0008}.stackw{grid-template-columns:minmax(0,1fr)}.stack{min-height:260px}.qband{grid-template-columns:minmax(0,1fr)}.dots{order:5;width:100%}.keys{display:none}}
+.prog{height:3px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--chalk));transition:width .5s ease}
+.slate.enter{animation:slidein .45s ease-out}@keyframes slidein{from{opacity:0;transform:translateX(22px)}}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0 14px;max-width:none}
+.goals div{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#ffffff06}
+.goals b{display:block;font-family:Caveat,cursive;font-size:1.6em;color:var(--chalk);line-height:1.1}.goals span{color:var(--dim);font-size:.85em}
+.code{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0f1513;margin:12px 0;max-width:820px}
+.code .bar{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
+.code .bar span{margin-right:auto}.code .bar button{min-height:36px;font-size:14px;padding:0 14px}
+.code .run{background:var(--ok);color:#13230f;border-color:var(--ok);font-weight:700}
+.code pre{margin:0;border:0;border-radius:0}
+.code textarea{display:block;width:100%;background:#0b100e;color:var(--ink);border:0;padding:14px 16px;font:15px/1.5 "JetBrains Mono",monospace;resize:vertical;outline:none}
+.out{border-top:1px dashed var(--line);padding:12px 16px;font:16px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;color:var(--ok);animation:up .3s}
+.out.err{color:var(--pink)}.out.wait{color:var(--dim);font-style:italic}
+.pred{display:grid;gap:8px;margin:16px 0;max-width:820px}
+.pr{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);align-items:center;gap:14px;text-align:left;min-height:54px;background:#ffffff05;border:1px dashed var(--line);border-radius:12px;padding:8px 16px}
+.pr code{font:16px "JetBrains Mono",monospace;color:var(--blue)}.pr .arrow{color:var(--chalk);font-size:20px}
+.pr .res{font:700 16px "JetBrains Mono",monospace;color:var(--dim)}
+.pr.on{border-style:solid;border-color:#a6dba055;background:#a6dba00d}.pr.on .res{color:var(--ok);animation:up .3s}
+.pr.err{border-color:#f08ea666;background:#f08ea60d}.pr.err .res{color:var(--pink)}
+.quiz{max-width:860px}.quiz .qn{color:var(--pink);font-family:Caveat,cursive;font-size:26px;margin:0}
+.quiz h4{font-size:clamp(22px,1.8vw,30px);line-height:1.3;margin:4px 0 16px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:70px;text-align:left;display:flex;gap:14px;align-items:center;border-radius:14px;font:17px "JetBrains Mono",monospace;transition:transform .15s}
+.opts button:hover{transform:translateY(-2px)}.opts b{font:700 30px Caveat,cursive;color:var(--chalk);flex:none}
+.opts .good{background:#a6dba026;border-color:var(--ok);animation:pop .4s}.opts .bad{background:#f08ea626;border-color:var(--pink)}.opts .dim{opacity:.4}
+@keyframes pop{50%{transform:scale(1.04)}}
+.fb{min-height:1.6em;margin:14px 0 4px;font-size:clamp(17px,1.3vw,21px)}.fb.yes{color:var(--ok)}.fb.no{color:var(--pink)}
+.done{text-align:center;padding:24px 0}.done span{font-size:clamp(90px,10vw,150px);color:var(--chalk);line-height:1}.done p{color:var(--dim);font-size:20px}
+.traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:6px 0 12px;max-width:none}
+.traps div{border:1px solid #f08ea644;border-radius:12px;padding:10px 14px;background:#f08ea60a}
+.traps code{color:var(--pink);font:15px "JetBrains Mono",monospace}.traps span{display:block;color:var(--dim);font-size:.85em;margin-top:2px}
+.ex{display:grid;gap:12px;max-width:900px}.ex div{border-left:4px solid var(--chalk);padding:8px 16px;background:#ffffff05;border-radius:0 12px 12px 0}
+.ex b{display:block;font-family:Caveat,cursive;font-size:1.5em;color:var(--chalk)}
+@media(max-width:700px){.pr{grid-template-columns:minmax(0,1fr)}.pr .arrow{display:none}.opts{grid-template-columns:minmax(0,1fr)}.opts button{min-height:56px;font-size:15px}.goals b{font-size:1.4em}}
+.file{display:flex;gap:clamp(6px,1.4vw,18px);align-items:flex-end;margin:10px 0 6px;flex-wrap:wrap}
+.kid{display:grid;justify-items:center;gap:2px;width:clamp(52px,7vw,86px);transition:transform .3s}
+.kid svg{width:100%;fill:#ffffff14;stroke:var(--dim);stroke-width:1.5}
+.kid b{font:700 clamp(26px,2.6vw,40px) Caveat,cursive;color:var(--dim);line-height:1}.kid small{color:var(--dim);font-size:12px}
+.kid.wait svg{stroke:var(--blue)}.kid.ok svg{fill:#a6dba02a;stroke:var(--ok)}.kid.ok b{color:var(--ok)}
+.kid.act{transform:translateY(-8px)}.kid.act svg{stroke:var(--chalk);fill:#f3d36b22}
+.recipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;max-width:none}
+.recipe div{border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 60px;position:relative;background:#ffffff06}
+.recipe b{position:absolute;left:16px;top:8px;font:700 40px Caveat,cursive;color:var(--pink)}.recipe span{display:block;color:var(--chalk);margin-top:4px}
+.tree-fig{min-height:0}.tree-fig>svg.tree{position:static;width:100%;height:auto;display:block;max-height:320px}.tree-fig.big>svg.tree{max-height:min(52vh,480px)}
+.tree line{stroke:var(--dim);stroke-width:2}
+.nd rect{fill:#24302b;stroke:var(--ink);stroke-width:2}.nd text{fill:var(--ink);font:600 15px "JetBrains Mono",monospace;text-anchor:middle}
+.nd text.v{fill:var(--ok);font-weight:700}.nd.cur rect{stroke:var(--chalk);fill:#f3d36b22}.nd.dn rect{stroke:var(--ok)}.nd.dn text{fill:var(--ok)}
+.nd.rep rect{stroke:var(--pink);fill:#f08ea62a}
+.fig{position:relative}.arbre-fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.arbre-fig{min-height:300px;border-radius:14px;background:#0f1513;border:1px solid var(--line)}
+.sliders{display:grid;gap:8px;margin-top:10px}.sliders label{display:flex;align-items:center;gap:12px;font-size:15px}
+.sliders input{flex:1;accent-color:var(--chalk)}.sliders b{color:var(--chalk);min-width:1.5em}
+.pN{display:flex;align-items:center;gap:6px;margin-bottom:8px}.pN button{min-height:38px;min-width:44px}.pN button.on{background:var(--chalk);color:#1d2723;border-color:var(--chalk)}
+.ping{display:grid;gap:6px;align-content:start}
+.pp{display:flex;justify-content:space-between;gap:10px;width:62%;border:2px solid var(--blue);border-radius:12px;padding:6px 14px;font:16px "JetBrains Mono",monospace;animation:up .3s}
+.pp.impair{margin-left:auto;border-color:var(--pink)}.pp b{color:var(--ok)}
+table.sum td{color:var(--ink)}table.sum td:last-child{color:var(--ink);font-weight:400}
+.sol.hid{display:none}
+.solbtn{display:block;margin:10px 0;border:1.5px dashed var(--chalk);background:#f3d36b10;color:var(--chalk);font-weight:700}
+.solbtn.mini{display:inline-flex;align-items:center;min-height:34px;margin:4px 0 4px 6px;padding:0 12px;font-size:14px;vertical-align:middle}
+span.sol{display:inline;color:var(--ok);font-weight:700;margin-left:6px;animation:up .3s}div.sol{animation:up .35s}
+.pb{border:1px solid #9cc8e655;border-radius:14px;padding:12px 18px;margin:10px 0;background:#9cc8e60c}
+.pb b.t{display:block;font-family:Caveat,cursive;font-size:1.4em;color:var(--blue)}
+.pbs{display:grid;gap:4px}
+.qs{margin:8px 0;padding-left:1.4em}.qs li{margin:.5em 0}
+.arbre-fig.wide{min-height:clamp(300px,46vh,520px)}.sliders.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.main.noai{grid-template-columns:minmax(0,1fr)}
+@media(min-width:701px){.main.noai .agent{display:none}}
+#aiBtn.on,#zoomBtn.on{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+.slate{scrollbar-gutter:stable}.slate.zoomed{overflow:hidden}
+#zw{transform-origin:0 0;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.veil{position:absolute;left:0;right:0;display:none;z-index:6;cursor:crosshair;touch-action:none;background:#0000001f}
+.veil.on{display:block}
+.sel{position:absolute;border:3px dashed var(--chalk);border-radius:10px;background:#f3d36b14;pointer-events:none;box-shadow:0 0 0 9999px #00000055}
+.zexit{position:absolute;top:18px;right:22px;z-index:7;display:none;background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700;box-shadow:0 6px 20px #0008}
+.zexit.on{display:block}.zexit.hint{background:var(--board2);color:var(--ink);border-color:var(--chalk)}
+@media(max-width:700px){#zoomBtn,#aiBtn{display:none}}
+@media(prefers-reduced-motion:reduce){#zw{transition:none}}
+.body.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(22px,2.6vw,48px);max-width:none;align-items:start}
+.body.duo>.col{min-width:0}.body.duo>.col>:first-child{margin-top:0}
+.body .pbs{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
+.body .pbs .pb{margin:0}
+/* place verticale : en-tête compact, pied masqué sur les écrans bas */
+@media(max-width:1800px){
+.top{gap:8px 12px;padding:8px 14px}.brand h1{font-size:30px}.brand span{display:none}
+.dots{gap:4px}.dots button{width:30px;min-height:30px;font-size:13px}
+.top>button,.top .clock .pre{min-height:38px;padding:0 11px;font-size:15px}.draw{font-size:16px!important}
+.ring{width:46px;height:46px}.ring b{width:38px;height:38px;font-size:12px}}
+@media(max-width:1450px){#fs,.clock .pre[data-s="180"]{display:none}.dots button{width:27px;min-height:27px;font-size:12px}.dots{gap:3px}}
+@media(max-height:1000px){.demo{display:none}}
+.slate{padding:clamp(16px,2.2vw,42px) clamp(22px,3.2vw,64px) 12px}
+.kind{font-size:24px}.slate h2{font-size:clamp(30px,2.9vw,54px);margin:0 0 12px}
+.qband{padding:10px clamp(22px,3.2vw,64px) 12px}.qband .q{font-size:clamp(17px,1.2vw,22px)}
+@media(max-width:1500px){.board{margin:10px 12px}}
+.dots button{width:32px;min-height:32px;font-size:13px}.dots{gap:4px}
+@media(max-width:2100px){.brand span{display:none}}
+@media(max-width:1500px){.clock .pre[data-s="30"]{display:none}.dots button{width:25px;min-height:25px;font-size:11.5px}.dots{gap:2px}.top>button{padding:0 9px}}
+.comp{display:grid;gap:14px;margin:10px 0 14px}
+.cbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;font:15px "JetBrains Mono",monospace}.cbar .track{grid-column:1/-1}.cbar b.r{color:var(--pink)}.cbar b.g{color:var(--ok)}
+.cbar .track{height:22px;border-radius:11px;background:#ffffff10;overflow:hidden}
+.cbar i{display:block;height:100%;border-radius:11px;transition:width .5s ease}.cbar i.rec{background:var(--pink)}.cbar i.it{background:var(--ok)}
+.cbar b{white-space:nowrap;text-align:right;font-size:18px}
+.fr small{color:var(--dim);font-size:12px;margin-right:6px}
+.stepnum{display:none;font-weight:700;min-width:8.5em}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin-top:10px}
+.slist button{text-align:left;min-height:44px;display:flex;gap:10px;align-items:center}
+.slist button b{font:700 22px Caveat,cursive;color:var(--chalk);min-width:1.6em}.slist button.on{border-color:var(--chalk);background:#f3d36b18}
+@media(max-width:2300px){#dots{display:none}.stepnum{display:inline-flex;align-items:center}}
+.mbar{display:none}
+@media(max-width:700px){
+.top{padding:8px 12px;gap:8px}.brand h1{font-size:28px}.brand span{display:none}
+#fs,.draw,.clock .pre[data-s="180"],.nav,.demo{display:none}
+.dots button{width:28px;min-height:28px;font-size:12px}
+.ring{width:48px;height:48px}.ring b{width:40px;height:40px;font-size:12px}
+.slate{padding:20px 18px 12px}.qband{padding:12px 18px 16px}
+.slate h2{font-size:34px}.body{font-size:17px}pre{font-size:13px;padding:10px 12px}
+body{padding-bottom:84px}
+.main.ia .board{display:none}.main:not(.ia) .agent{display:none}
+.agent{border-top:0;min-height:calc(100vh - 170px)}
+.mbar{display:grid;grid-template-columns:56px minmax(0,1fr) auto 56px;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:8;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.mbar button{min-height:54px;font-size:20px;padding:0 12px}
+.mbar .mdraw{background:var(--pink);color:#2a1219;border-color:var(--pink);font-weight:700;font-size:17px}
+.mbar .mfwd{background:var(--chalk);color:#1d2723;border-color:var(--chalk);font-weight:700}
+.mbar .mtab{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.qband{display:flex!important;justify-content:flex-end;align-items:center;border-top:0!important;background:none!important;padding:2px clamp(22px,3.2vw,64px) 6px!important}.qband .q,.qband .ans,#rev{display:none!important}.qband .nav button{min-height:36px;padding:0 14px;font-size:15px;opacity:.75}
+.ftab th,.ftab td{text-align:center;padding:6px 8px}.ftab td:first-child,.ftab th:first-child{text-align:left}.ftab tr.on td:last-child{color:inherit;font-weight:400}.ftab .solbtn.mini{margin:0;padding:0 8px;min-height:30px}
+/* fiche claire : ce que l'élève recopie sur son polycopié */
+.poly{background:#f8f4e6;color:#22302b;border-radius:6px;padding:12px 22px 14px;margin:12px 0;box-shadow:0 8px 22px #0007;max-width:900px;line-height:1.6}
+.poly p{margin:.3em 0}.poly .ph{font-family:Caveat,cursive;font-weight:700;font-size:1.25em;line-height:1.2;color:#a3304f;margin:0 0 .25em}
+.poly code{color:#1d4f7a}.body code{font-family:"JetBrains Mono",monospace;font-size:.92em}
+.poly span.sol{color:#0c6b36;margin-left:0;background:#cdebc9;border-radius:4px;padding:0 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.poly .solbtn.mini{border:0;border-bottom:2px dotted #6d7a73;border-radius:0;background:none;color:#6d7a73;min-height:30px;margin:0 2px;padding:0 4px;max-width:100%;overflow:hidden;letter-spacing:.05em}
+.poly .solbtn.mini:hover{background:#e9e2c8}
+.tr{border-collapse:collapse;width:100%}.tr th,.tr td{border:1px solid #9aa59f;padding:6px 10px;text-align:center}.tr th:first-child{text-align:left}
+.tr td.v{color:#0c6b36;font-weight:700}.tr .inv{background:#f6dfa0}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0;max-width:none}
+.gate{border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:#ffffff06;display:grid;gap:8px;align-content:center;min-height:110px}
+.gate code{font-size:16px}.gate b{color:var(--dim)}.gate.val{border-color:var(--chalk)}.gate.val b{color:var(--chalk)}
+.gate.ok{border-color:var(--ok);background:#a6dba014}.gate.ok b{color:var(--ok)}.gate.ko{border-color:var(--pink);background:#f08ea61f}.gate.ko b{color:var(--pink)}.gate.off{opacity:.4;border-style:dashed}
+.jetons{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin:12px 0;min-height:100px}
+.paq{border:2px solid var(--ok);border-radius:14px;padding:12px 14px 6px;background:#a6dba012;text-align:center}.paq span{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.paq i{width:26px;height:26px;border-radius:50%;background:var(--ok);box-shadow:inset 0 -4px 0 #0003}.paq small{color:var(--ok);font-size:15px}
+.paq.reste{border:2px dashed var(--chalk);background:none}.paq.reste i{background:var(--chalk)}.paq.reste small{color:var(--chalk);font-weight:700;font-size:18px}
+.axe{max-width:820px}.axe svg{width:100%;display:block}.axe line{stroke:var(--dim);stroke-width:2}.axe circle{fill:var(--dim)}.axe text{fill:var(--dim);font:17px "JetBrains Mono",monospace;text-anchor:middle}
+.axe .zero circle{fill:none;stroke:var(--ok);stroke-width:3}.axe .zero text{fill:var(--ok);font-weight:700}.axe .cur circle{fill:var(--chalk)}.axe .cur text{fill:var(--chalk);font-weight:700}
+.axe path{fill:none;stroke:var(--chalk);stroke-width:2.5}.axe path.saut{stroke:var(--pink);stroke-width:4}
+@media(max-width:700px){.gates{grid-template-columns:minmax(0,1fr)}.gate{min-height:0;padding:10px}.poly{padding:10px 14px}.paq i{width:20px;height:20px}.tr th,.tr td{padding:5px 4px;font-size:14px}}
+
+.body{max-width:88ch}.poly{max-width:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1 class="chalk">Terminaison et correction</h1><span>1re année CPGE · Informatique</span></div>
+    <nav class="dots" id="dots" aria-label="Étapes du cours"></nav>
+    <button class="stepnum" id="stepnum" title="Choisir une séquence"></button>
+    <div class="clock" aria-label="Chronomètre">
+      <button class="ring" id="ring" title="Pause / reprise"><b id="clk">—</b></button>
+      <button class="pre" data-s="30">30 s</button><button class="pre" data-s="60">1 min</button><button class="pre" data-s="180">3 min</button>
+    </div>
+    <button id="zoomBtn" title="Zoomer sur une partie du tableau (touche Z)">Zoom</button>
+    <button id="cls">Classe</button>
+    <button id="aiBtn" aria-pressed="false" title="Afficher ou masquer l'assistant (touche A)">Assistant</button>
+    <button class="draw" id="drawBtn">Qui répond ?</button>
+    <button id="fs" title="Plein écran">⛶</button>
+  </header>
+  <div class="prog"><i id="progbar"></i></div>
+
+  <div class="main">
+    <section class="board" aria-live="polite">
+      <div class="slate"><div id="zw">
+        <p class="kind chalk" id="kind"></p>
+        <h2 id="title"></h2>
+        <div class="body" id="body"></div>
+      </div></div>
+      <div class="qband">
+        <div class="q" id="q"></div>
+        <div class="nav"><button id="rev">Révéler</button><button id="prev" aria-label="Étape précédente">←</button><button class="next" id="next">Suivant →</button></div>
+        <div class="ans" id="ans"></div>
+      </div>
+      <p class="demo"><span class="keys">Télécommande : <kbd>›</kbd> réponse puis suite · <kbd>‹</kbd> retour · <kbd>▶</kbd> plein écran · <kbd>□</kbd> qui répond ? · <kbd>R</kbd> réponse · <kbd>C</kbd> chrono 1 min · <kbd>Z</kbd> zoom · <kbd>A</kbd> assistant</span></p>
+    </section>
+
+    <aside class="agent">
+      <div class="ahead"><h3 class="chalk">Assistant</h3><span class="st" id="ast"><i></i><span>connexion…</span></span></div>
+      <div class="log" id="log"><p class="empty">Demande-moi une question pour la classe, une autre explication, un exercice type CNC… Je peux aussi désigner un élève ou lancer le chrono.</p></div>
+      <div class="chips" id="chips"></div>
+      <form class="ask" id="askf">
+        <button type="button" class="mic" id="mic" hidden title="Dicter">🎙</button>
+        <input id="inp" placeholder="Ex. : « choisis quelqu'un et pose-lui une question »" autocomplete="off">
+        <button class="send" id="send">Envoyer</button>
+      </form>
+      <p class="note" id="anote"></p>
+    </aside>
+  </div>
+</div>
+
+<nav class="mbar" aria-label="Commandes">
+  <button id="mBack" aria-label="Retour">‹</button>
+  <button class="mdraw" id="mDraw">Qui répond ?</button>
+  <button class="mtab" id="mTab">Assistant</button>
+  <button class="mfwd" id="mFwd" aria-label="Réponse puis étape suivante">›</button>
+</nav>
+
+<div class="ov" id="ovDraw" role="dialog" aria-modal="true" aria-label="Tirage au sort">
+  <div class="card big">
+    <div class="lbl">Élève n°</div>
+    <div class="num" id="num">–</div>
+    <div class="meta" id="dmeta"></div>
+    <div class="row"><button class="ok" id="pt">+1 point</button><button id="again">Retirer</button><button id="dclose">Fermer</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ovSteps" role="dialog" aria-modal="true" aria-label="Séquences">
+  <div class="card"><h3 class="chalk">Séquences</h3><div class="slist" id="slist"></div></div>
+</div>
+
+<div class="ov" id="ovCls" role="dialog" aria-modal="true" aria-label="Classe">
+  <div class="card">
+    <h3 class="chalk">La classe</h3>
+    <div class="field"><label for="eff">Effectif</label><input id="eff" type="number" min="1" max="60"><button id="newRound">Nouveau tour</button><button id="zero">Scores à zéro</button><button id="cclose" style="margin-left:auto">Fermer</button></div>
+    <div class="grid" id="grid"></div>
+    <p class="legend">Télécommande : appuyez sur un bouton pour le tester. Dernière touche reçue : <b id="lastKey" style="color:var(--chalk)">aucune</b></p>
+    <p class="legend">Touchez un numéro pour le marquer absent (il ne sera pas tiré). En rose : déjà interrogés pendant ce tour. Le petit chiffre jaune, ce sont les points.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const P = (ou, h) => `<div class="poly"><p class="ph">✎ À compléter sur le polycopié · ${ou}</p>${h}</div>`;
+const T = (r, n = 14) => `<span class="sol" data-l="${"…".repeat(n)}">${r}</span>`;
+const QUOT = `def quotient(a, b):
+    q = 0
+    r = a
+    while r >= b:
+        q = q + 1
+        r = r - b
+    return q`;
+const STEPS = [
+ {kind:"Objectifs", title:"Un programme qui s'arrête, et qui dit vrai",
+  body:`<div class="goals"><div><b>Protéger</b><span>une fonction avec isinstance et assert</span></div><div><b>Tester</b><span>une fonction sur des cas bien choisis</span></div><div><b>Terminer</b><span>prouver qu'une boucle s'arrête : le variant</span></div><div><b>Corriger</b><span>prouver qu'un résultat est juste : l'invariant</span></div></div><p><b>Prérequis :</b> fonctions, boucle while, récursivité.</p><div class="poly"><p class="ph">✎ Fiche claire = polycopié</p>Quand une fiche comme celle-ci apparaît, prenez votre stylo : recopiez les mots en vert à la place des pointillés.</div>`,
+  q:"Comment être sûr qu'un programme donne toujours le bon résultat ?", a:"Les tests aident à trouver des erreurs, mais seule une preuve donne une certitude."},
+ {kind:"Découverte · isinstance et assert", title:"Le guichet du cinéma",
+  body:`<p>Un billet coûte 30 DH. La fonction <code>prix(n)</code> calcule le prix de n billets.</p><pre data-py data-run>def prix(n):
+    return 30 * n
+
+print(prix(4))</pre><div class="predhere"></div><ol class="qs"><li>Python a-t-il signalé une erreur ? ${T("Non, jamais.",0)}</li><li>Qu'est-ce qui ne va pas ? <span class="sol">Un prix négatif et une moitié de billet n'ont aucun sens. La fonction accepte n'importe quoi.</span></li><li>Que doit vérifier n ? <span class="sol">Être un entier, et être positif ou nul.</span></li></ol>`.replace('data-l=""',''),
+  pred:[["prix(4)","120"],["prix(-2)","-60  ?!",1],["prix(2.5)","75.0  ?!",1]],
+  q:"Que doit vérifier n pour que prix(n) ait un sens ?", a:"n doit être un entier positif ou nul."},
+ {kind:"Découverte · isinstance et assert", title:"isinstance : vérifier le type",
+  body:`<div class="box"><b class="t">isinstance(valeur, type)</b>Renvoie <em>True</em> si la valeur est de ce type, <em>False</em> sinon.</div><div class="predhere"></div><pre data-py data-run>n = 4
+print(isinstance(n, int))
+n = 2.5
+print(isinstance(n, int))</pre><ol class="qs"><li>Pourquoi <code>isinstance(4.0, int)</code> donne-t-il False ? <span class="sol">4.0 s'écrit avec un point : c'est un flottant, même s'il vaut 4.</span></li></ol>`,
+  pred:[["isinstance(4, int)","True"],["isinstance(2.5, int)","False"],["isinstance(2.5, float)","True"],["isinstance(4.0, int)","False"],["isinstance(10 / 2, int)","False  (10 / 2 donne 5.0)"]],
+  q:"Que renvoie isinstance(10 // 2, int) ?", a:"True : // entre deux entiers donne un entier, ici 5."},
+ {kind:"Découverte · isinstance et assert", title:"assert : continuer ou s'arrêter",
+  body:`<div class="box"><b class="t">assert condition</b>Condition vraie : il ne se passe rien, le programme <em>continue</em>.<br>Condition fausse : le programme <em>s'arrête</em> avec l'erreur <code>AssertionError</code>.</div><p>Prédisez l'affichage, puis exécutez. Changez ensuite −4 en 4.</p><pre data-py data-run>x = -4
+print(1)
+assert x >= 0
+print(2)</pre><ol class="qs"><li>Avec x = −4, que voit-on ? <span class="sol">1, puis AssertionError. Le print(2) n'est jamais exécuté.</span></li><li>Avec x = 4 ? <span class="sol">1 puis 2 : l'assert est resté silencieux.</span></li></ol>`,
+  q:"Que fait assert 3 > 5 ?", a:"La condition est fausse : le programme s'arrête avec AssertionError."},
+ {kind:"Découverte · isinstance et assert", title:"Deux contrôles à l'entrée de la fonction", w:"porte",
+  body:`<p>On place deux <code>assert</code> au début de <code>prix</code>. Qui passe ? Qui est arrêté, et par quel contrôle ?</p><div class="pN" id="gN">n = <button data-v="0">4</button><button data-v="1">-2</button><button data-v="2">2.5</button></div><div class="gates" id="gates"></div><p class="say" id="gmsg"></p><div class="row"><button class="ok" id="gNext">Étape suivante</button><button id="gReset">Recommencer</button></div>`,
+  q:"Quel contrôle arrête 2.5 ?", a:"Le premier : 2.5 n'est pas de type int."},
+ {kind:"Découverte · isinstance et assert", title:"La fonction protégée",
+  body:`<ol class="qs"><li>Quelles lignes ajouter au début de <code>prix</code> ? <span class="sol">Un assert pour le type, un assert pour la valeur.</span></li></ol><div class="sol" data-l="Afficher le code"><pre data-py data-run>def prix(n):
+    assert isinstance(n, int)   # n est un entier
+    assert n >= 0               # n est positif ou nul
+    return 30 * n
+
+print(prix(4))
+print(prix(-2))</pre><p>Essayez <em>Modifier</em> : remplacez −2 par 2.5, puis par 0.</p></div><ol class="qs" start="2"><li>Qu'a-t-on gagné ? <span class="sol">Au lieu d'un résultat absurde et silencieux, une erreur immédiate, à la bonne ligne.</span></li></ol>`,
+  q:"prix(0) est-il accepté ?", a:"Oui : 0 est un entier et 0 >= 0. Le résultat est 0."},
+ {kind:"Découverte · isinstance et assert", title:"assert sert aussi à tester",
+  body:`<p>Tarif de groupe : 30 DH le billet, mais 20 DH <em>à partir de 10 billets</em>.</p><pre data-py data-run>def tarif(n):
+    if n > 10:
+        return 20 * n
+    return 30 * n
+
+assert tarif(3) == 90
+assert tarif(12) == 240
+print("Tests réussis")</pre><ol class="qs"><li>Les tests passent. La fonction est-elle juste ? <span class="sol">Non !</span></li><li>Quel test révèle l'erreur ? <span class="sol">Le cas limite : <code>assert tarif(10) == 200</code>. La fonction renvoie 300.</span></li><li>Comment corriger ? <span class="sol">Remplacer n &gt; 10 par n &gt;= 10.</span></li></ol><div class="sol" data-l="Conclusion"><div class="box"><b class="t">À retenir</b>Des tests réussis ne prouvent pas qu'une fonction est juste. Il faut tester les <em>cas limites</em>, et, pour une certitude, <em>prouver</em>.</div></div>`,
+  q:"Quels cas faut-il toujours tester ?", a:"Un cas général et les cas limites : ici 0, 9, 10 et 11."},
+ {kind:"1 · Le problème", title:"Calculer un quotient par soustractions",
+  body:`<p>On retire b de a autant de fois que possible. Le nombre de retraits est le quotient.</p><pre data-py data-run>${QUOT}
+
+print(quotient(17, 5))</pre>${P("partie 1", `<p><b>a)</b> <code>quotient(7, 0)</code> : ${T("r reste égal à 7 : la boucle ne s'arrête jamais.",18)}</p><p><b>b)</b> Avec <code>r &gt; b</code>, <code>quotient(7, 3)</code> et <code>quotient(6, 3)</code> renvoient : ${T("2 (juste) et 1 (faux, on attend 2) : un test réussi ne prouve rien.",18)}</p><p>Deux questions à se poser : le programme ${T("s'arrête-t-il",8)} ? le résultat est-il ${T("toujours juste",8)} ?</p>`)}`,
+  q:"Pourquoi quotient(7, 0) ne s'arrête-t-il pas ?", a:"On retire 0 à chaque tour : r reste égal à 7, et 7 >= 0 est toujours vrai."},
+ {kind:"2 · Spécifier et tester", title:"La spécification : le contrat de la fonction",
+  body:`<p>Pour <code>prix(n)</code>, l'entrée devait être un entier positif ou nul. Ce contrat porte un nom.</p>${P("partie 2, définition 1", `<p><b>Signature</b> : nom, paramètres et types.</p><p><b>Précondition</b> : ce que les entrées ${T("doivent vérifier")}.</p><p><b>Postcondition</b> : ce que le résultat ${T("vérifie à la fin")}.</p>`)}<ol class="qs"><li>Précondition de <code>prix(n)</code> ? <span class="sol">n est un entier et n ≥ 0.</span></li><li>Postcondition ? <span class="sol">Le résultat est le prix de n billets : 30 × n.</span></li><li>Que vérifiaient nos deux assert au début de la fonction ? <span class="sol">La précondition.</span></li></ol>`,
+  q:"Qui doit respecter la précondition ?", a:"Celui qui appelle la fonction. En échange, la fonction garantit la postcondition."},
+ {kind:"2 · Spécifier et tester", title:"Le contrat de quotient(a, b)",
+  body:`${P("partie 2", `<p>Pour <code>quotient</code> : a et b entiers, précondition ${T("a ≥ 0 et b &gt; 0")}.</p><p>Postcondition : ${T("il existe r tel que a = bq + r et 0 ≤ r &lt; b",18)}.</p><p>Un jeu de tests peut révéler une erreur ; il ne ${T("prouve pas que la fonction est correcte",18)}.</p>`)}<pre data-py data-run>def quotient(a, b):
+    assert isinstance(a, int)
+    assert isinstance(b, int)
+    assert a >= 0 and b > 0
+    q = 0
+    r = a
+    while r >= b:
+        q = q + 1
+        r = r - b
+    return q
+
+assert quotient(7, 3) == 2   # cas général
+assert quotient(6, 3) == 2   # reste nul
+assert quotient(2, 5) == 0   # a < b
+print("Tests réussis")</pre>`,
+  q:"Que se passe-t-il maintenant avec quotient(7, 0) ?", a:"AssertionError : la précondition b > 0 n'est pas respectée. Plus de boucle infinie."},
+ {kind:"3 · Terminaison", title:"17 jetons, des paquets de 5", w:"paquets",
+  body:`<p>Voici <code>quotient(17, 5)</code>. À chaque tour, on range un paquet de 5. <em>Quelle quantité garantit que cela va s'arrêter ?</em></p><div class="jetons" id="jet"></div><p class="say" id="jmsg"></p><div class="row"><button class="ok" id="jNext">Tour suivant</button><button id="jReset">Recommencer</button></div><ol class="qs"><li>Quelle quantité surveiller ? <span class="sol">r, le nombre de jetons restants : 17, 12, 7, 2.</span></li><li>Pourquoi l'arrêt est-il certain ? <span class="sol">r est un entier, il diminue à chaque tour, et on ne retire un paquet que s'il reste au moins 5 jetons.</span></li></ol>`,
+  q:"Quelle quantité diminue à chaque tour ?", a:"r, le nombre de jetons restants."},
+ {kind:"3 · Terminaison", title:"Le variant de boucle",
+  body:`${P("partie 3, définition 2 et théorème", `<p>Un <b>variant</b> est une quantité ${T("entière",7)}, ${T("positive ou nulle",9)} à chaque entrée dans la boucle, et qui ${T("diminue strictement",10)} à chaque tour.</p><p><b>Théorème.</b> Si une boucle <code>while</code> possède un variant, alors elle termine.</p><p><b>Preuve.</b> Une boucle infinie donnerait une suite infinie strictement décroissante d'entiers naturels : c'est ${T("impossible",8)}.</p>`)}${P("partie 3, exemple", `<p>Variant pour <code>quotient</code> : ${T("r",4)}. Justification :</p><p>${T("r est entier. Quand on entre dans la boucle, r ≥ b &gt; 0. À chaque tour, r diminue de b ≥ 1, donc strictement. La boucle termine.",24)}</p>`)}`,
+  q:"Où sert la précondition b > 0 dans la preuve ?", a:"Elle garantit que r diminue strictement. Avec b = 0, r ne change pas : ce n'est plus un variant."},
+ {kind:"3 · Terminaison", title:"Diminuer ne suffit pas", w:"fuite",
+  body:`<pre data-py>n = 5
+while n != 0:
+    n = n - 2</pre><div class="axe" id="axe"></div><p class="say" id="amsg"></p><div class="row"><button class="ok" id="aNext">Tour suivant</button><button id="aReset">Recommencer</button></div>${P("partie 3, encadré Attention", `<p>Avec <code>while n != 0: n = n - 2</code> et n = 5, n vaut ${T("5, 3, 1, −1, −3…",10)} : la boucle ${T("ne s'arrête jamais",10)}.</p>`)}<ol class="qs"><li>Quelle condition du variant n'est pas respectée ? <span class="sol">Rester positif ou nul : n devient négatif alors que la boucle continue.</span></li></ol>`,
+  q:"Et si on part de n = 6 ?", a:"6, 4, 2, 0 : la boucle s'arrête. Elle ne termine donc que pour les entiers pairs positifs ou nuls."},
+ {kind:"4 · Correction", title:"Ce qui ne change jamais", w:"trace",
+  body:`<p>La boucle s'arrête. Mais le résultat est-il juste ? Complétez la trace de <code>quotient(17, 5)</code>, tour par tour.</p><div class="poly"><p class="ph">✎ À compléter sur le polycopié · partie 4, tableau</p><table class="tr" id="tra"></table></div><p class="say" id="tmsg"></p><div class="row"><button class="ok" id="tNext">Tour suivant</button><button id="tReset">Recommencer</button></div><ol class="qs"><li>q augmente, r diminue. Que remarquez-vous sur la dernière ligne ? <span class="sol">5q + r vaut toujours 17, c'est-à-dire a.</span></li><li>Pourquoi, avec les jetons ? <span class="sol">Les jetons rangés (5q) plus les jetons restants (r) : aucun jeton ne se perd.</span></li></ol>`,
+  q:"Pourquoi 5q + r reste-t-il constant ?", a:"À chaque tour, 5q augmente de 5 et r diminue de 5."},
+ {kind:"4 · Correction", title:"L'invariant de boucle",
+  body:`${P("partie 4, définition 3", `<p>Un <b>invariant</b> est une propriété vraie ${T("avant le premier tour")} et ${T("conservée par chaque tour")}. Elle est donc encore vraie à la sortie de la boucle.</p><p><b>Exemple.</b> Invariant pour <code>quotient</code> : I : « ${T("a = bq + r et r ≥ 0")} ».</p>`)}<div class="recipe"><div><b>1</b>Initialisation<span>vraie avant la boucle</span></div><div><b>2</b>Conservation<span>si elle est vraie avant un tour, elle l'est après</span></div><div><b>3</b>Sortie<span>avec la condition fausse, elle donne le résultat</span></div></div><ol class="qs"><li>À quelle méthode de maths cela ressemble-t-il ? <span class="sol">Au raisonnement par récurrence : initialisation, puis hérédité.</span></li></ol>`,
+  q:"Un invariant peut-il devenir faux au milieu d'un tour ?", a:"Oui, entre q = q + 1 et r = r - b par exemple. Il doit être vrai au début et à la fin de chaque tour."},
+ {kind:"4 · Correction", title:"La preuve pour quotient",
+  body:`<p>Invariant I : <em>a = bq + r et r ≥ 0</em>.</p>${P("partie 4, exemple", `<p><b>Initialisation.</b> Avant la boucle, q = 0 et r = a :<br>${T("b × 0 + a = a et r = a ≥ 0 : I est vraie.",22)}</p><p><b>Conservation.</b> On suppose I vraie et r ≥ b. Après le tour, q′ = q + 1 et r′ = r − b :<br>${T("bq′ + r′ = b(q + 1) + (r − b) = bq + r = a ; et r ≥ b donne r′ = r − b ≥ 0. I reste vraie.",22)}</p><p><b>Sortie.</b> La condition est fausse, donc r &lt; b :<br>${T("avec I : a = bq + r et 0 ≤ r &lt; b. C'est la division euclidienne : q est bien le quotient.",22)}</p>`)}<ol class="qs"><li>Avec <code>r &gt; b</code> dans le while, quelle étape de la preuve échoue ? <span class="sol">La sortie : on n'obtient que r ≤ b, et r = b est possible, comme pour quotient(6, 3).</span></li></ol>`,
+  q:"Où utilise-t-on le fait que r >= b ?", a:"Dans la conservation, pour montrer que r − b reste positif ou nul."},
+ {kind:"4 · Correction", title:"Correction partielle, correction totale",
+  body:`${P("partie 4, définition 4", `<p><b>Correction partielle</b> : <i>si</i> l'algorithme termine, <i>alors</i> le résultat est ${T("conforme à la postcondition")}.</p><p><b>Correction totale</b> = ${T("correction partielle",10)} + ${T("terminaison",8)}.</p>`)}<table class="bind sum"><thead><tr><th>Question</th><th>Outil</th><th>Ce qu'on prouve</th></tr></thead><tbody><tr class="on"><td>Est-ce que ça s'arrête ?</td><td><span class="sol">variant</span></td><td><span class="sol">terminaison</span></td></tr><tr class="on"><td>Est-ce que c'est juste ?</td><td><span class="sol">invariant</span></td><td><span class="sol">correction partielle</span></td></tr></tbody></table>`,
+  q:"Une boucle infinie peut-elle être partiellement correcte ?", a:"Oui : « si elle termine, alors le résultat est juste » est vrai si elle ne termine jamais. C'est pourquoi il faut aussi prouver la terminaison."},
+ {kind:"5 · Fonction récursive", title:"Et sans boucle ?",
+  body:`<pre data-py data-run>def fact(n):
+    if n == 0:
+        return 1
+    return n * fact(n - 1)
+
+print(fact(5))</pre>${P("partie 5", `<p><b>Terminaison</b> : n est un entier naturel qui ${T("diminue de 1",9)} à chaque appel, jusqu'au cas de base ${T("n = 0",6)}.</p><p><b>Correction</b> : par ${T("récurrence",8)} sur n.</p><p>• <b>Initialisation</b> : ${T("fact(0) renvoie 1 = 0!",14)}</p><p>• <b>Hérédité</b> : si <code>fact(n)</code> renvoie n!, alors <code>fact(n+1)</code> renvoie ${T("(n + 1) × n! = (n + 1)!",14)}</p>`)}`,
+  q:"Quelle est la précondition de fact ?", a:"n est un entier naturel. Avec n = −1, le cas de base n'est jamais atteint."},
+ {kind:"Bilan", title:"À retenir",
+  body:`<div class="goals"><div><b>Boucle</b><span>variant → elle s'arrête<br>invariant → le résultat est juste</span></div><div><b>Récursivité</b><span>un entier qui diminue jusqu'au cas de base<br>preuve par récurrence</span></div></div><p>Les pièges à éviter :</p><div class="traps"><div><code>« les tests passent, donc c'est juste »</code><span>un test montre une erreur, jamais son absence</span></div><div><code>variant qui diminue seulement</code><span>il doit aussi être entier et rester positif ou nul</span></div><div><code>oublier la sortie</code><span>invariant + condition fausse = résultat</span></div><div><code>confondre variant et invariant</code><span>le variant change à chaque tour, l'invariant reste vrai</span></div></div>`,
+  q:"Quelle est la différence entre variant et invariant ?", a:"Le variant est une quantité qui diminue ; l'invariant est une propriété qui reste vraie."},
+ {kind:"Quiz éclair", title:"À vous de jouer !", quiz:true, body:`<div class="quiz" id="quiz"></div>`,
+  q:"Quelle notion reste la plus difficile ?", a:"Réponse libre : revenir aux jetons ou au tableau de la trace."},
+ {kind:"Exercices", title:"Pour s'entraîner : le TD",
+  body:`<div class="ex"><div><b>En classe · exercices 1 et 2</b>Nombre de chiffres d'un entier, somme des premiers entiers.</div><div><b>À la maison · exercices 3 et 4</b>Algorithme d'Euclide, puissance récursive.</div><div><b>Pour aller plus loin · exercice 5</b>Exponentiation rapide, niveau concours.</div><div><b>Méthode, toujours la même</b>1. Écrire une trace. 2. Chercher ce qui diminue. 3. Chercher ce qui ne change pas.</div></div>`,
+  q:"Pour la somme des premiers entiers, quel est le variant ?", a:"n − i : un entier, positif tant que i < n, qui diminue de 1 à chaque tour."}
+];
+
+const QUIZ = [
+ {q:"Que renvoie isinstance(6 / 2, int) ?", o:["True","False","3","AssertionError"], c:1, e:"6 / 2 vaut 3.0 : c'est un flottant."},
+ {q:"Que fait assert 5 > 2 ?", o:["Affiche True","Arrête le programme","Rien, le programme continue","Renvoie 5"], c:2, e:"La condition est vraie : assert reste silencieux."},
+ {q:"Dix tests réussissent. Que peut-on affirmer ?", o:["La fonction est correcte","La fonction termine toujours","La fonction est juste sur ces dix cas","Rien à corriger"], c:2, e:"Un test ne renseigne que sur le cas testé."},
+ {q:"i = 0\nwhile i < n:\n    i = i + 1\nQuel est un variant ?", o:["i","n","n − i","i + n"], c:2, e:"n − i est entier, positif à l'entrée dans la boucle, et diminue de 1 à chaque tour."},
+ {q:"À quoi sert un invariant ?", o:["À prouver que la boucle s'arrête","À prouver que le résultat est juste","À accélérer la boucle","À vérifier les types"], c:1, e:"L'invariant prouve la correction partielle ; le variant prouve la terminaison."},
+ {q:"Correction totale =", o:["variant + tests","précondition + postcondition","correction partielle + terminaison","tests + assert"], c:2, e:"Le résultat est juste si l'algorithme termine, et il termine."}
+];
+
+const $ = s => document.querySelector(s);
+const KC = "cours-classe-v1", K = "cours-terminaison-v1";   // la classe est partagée entre tous les cours
+let st = {n:32, abs:[], pas:[], sc:{}, step:0, seen:[0]};
+try { const c = JSON.parse(localStorage.getItem(KC)); if (c && c.n) Object.assign(st, c); const p = JSON.parse(localStorage.getItem(K)); if (p) Object.assign(st, p); } catch(e) {}
+const save = () => { try { localStorage.setItem(KC, JSON.stringify({n:st.n, abs:st.abs, pas:st.pas, sc:st.sc})); localStorage.setItem(K, JSON.stringify({step:st.step, seen:st.seen})); } catch(e) {} };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("show"), 2200); };
+const hl = code => code.split("\n").map(l => { const i = l.indexOf("#"); const a = i < 0 ? l : l.slice(0, i), c = i < 0 ? "" : l.slice(i);
+  return esc(a).replace(/\b(def|return|if|else|elif|for|while|in|assert|not|and|or|lambda|import|from|as|None)\b/g, '<span class="k">$1</span>') + (c ? '<span class="c">' + esc(c) + '</span>' : ""); }).join("\n");
+
+/* ---- steps ---- */
+function renderDots(){
+  { const sn = document.querySelector("#stepnum"); if (sn) sn.textContent = `Séquence ${st.step+1} / ${STEPS.length}`; }
+  $("#dots").innerHTML = STEPS.map((s,i) => `<button class="${i===st.step?'on':''} ${st.seen.includes(i)?'seen':''}" data-i="${i}" title="${esc(s.kind)}">${i+1}</button>`).join("");
+}
+function go(i){
+  if (typeof unzoom === "function") unzoom();
+  st.step = Math.max(0, Math.min(STEPS.length-1, i));
+  if (!st.seen.includes(st.step)) st.seen.push(st.step);
+  save(); const s = STEPS[st.step];
+  if (typeof annulerFit === "function") annulerFit();
+  $("#kind").textContent = s.kind; $("#title").textContent = s.title; $("#body").innerHTML = s.body;
+  for (const p of [...$("#body").querySelectorAll("pre[data-py]")]) decorate(p);
+  initSols();
+  $("#q").innerHTML = `<b>Question</b>${esc(s.q)}`; $("#ans").textContent = s.a; $("#ans").classList.remove("show"); $("#rev").textContent = "Révéler";
+  $("#prev").disabled = st.step === 0; $("#next").disabled = st.step === STEPS.length-1;
+  $(".slate").scrollTop = 0; renderDots();
+  if (s.w) W[s.w].init(); if (s.pred) initPred(s.pred); if (s.quiz) initQuiz();
+  const sl = $(".slate"); sl.classList.remove("enter"); void sl.offsetWidth; sl.classList.add("enter");
+  $("#progbar").style.width = ((st.step + 1) / STEPS.length * 100) + "%";
+  if (typeof annulerFit === "function"){ annulerFit(); requestAnimationFrame(fit); }
+}
+function reveal(){ const a = $("#ans"); a.classList.toggle("show"); $("#rev").textContent = a.classList.contains("show") ? "Masquer" : "Révéler"; }
+
+/* ---- animations du chapitre ---- */
+const W = {};
+/* petit moteur : k = étape courante, n() = nombre d'étapes, dessin() */
+const suite = (n, dessin, bn, br, init) => { let k = 0; const d = () => { dessin(k); $(bn).disabled = k >= n(); };
+  const o = {init(){ k = 0; if (init) init(o); d(); $(bn).onclick = () => o.fwd(); $(br).onclick = () => { k = 0; d(); }; },
+    aller(x){ k = x; d(); }, fwd(){ if (k < n()){ k++; d(); return true; } return false; }}; return o; };
+
+W.porte = (() => { const V = [["4",1,1,"120"],["-2",1,0],["2.5",0,0]], EV = [];
+  V.forEach((v, i) => { EV.push([i,0]); EV.push([i,1]); if (v[1]) EV.push([i,2]); if (v[1] && v[2]) EV.push([i,3]); });
+  return suite(() => EV.length - 1, k => { const [i, s] = EV[k], v = V[i];
+    const g = (j, t, ok) => `<div class="gate ${s >= j ? (ok ? "ok" : "ko") : ""}"><code>${t}</code><b>${s >= j ? (ok ? "vrai : passe" : "faux : arrêt") : "?"}</b></div>`;
+    $("#gates").innerHTML = `<div class="gate val"><code>prix(${v[0]})</code><b>n = ${v[0]}</b></div>` + g(1, "assert isinstance(n, int)", v[1])
+      + (s >= 1 && !v[1] ? `<div class="gate off"><code>assert n &gt;= 0</code><b>non exécuté</b></div>` : g(2, "assert n &gt;= 0", v[2]))
+      + `<div class="gate ${s === 3 ? "ok" : s >= 1 && !(v[1] && (s < 2 || v[2])) ? "off" : ""}"><code>return 30 * n</code><b>${s === 3 ? v[3] : s >= 1 && !(v[1] && (s < 2 || v[2])) ? "non exécuté" : "?"}</b></div>`;
+    $("#gmsg").textContent = s === 0 ? `On appelle prix(${v[0]}). Premier contrôle : est-ce un entier ?`
+      : s === 1 ? (v[1] ? `${v[0]} est un entier : on continue. Deuxième contrôle ?` : `${v[0]} n'est pas un entier : AssertionError au premier contrôle.`)
+      : s === 2 ? (v[2] ? `${v[0]} ≥ 0 : on continue.` : `${v[0]} est négatif : AssertionError au deuxième contrôle.`) : `La fonction renvoie ${v[3]}.`;
+    document.querySelectorAll("#gN button").forEach((b, j) => b.classList.toggle("on", j === i)); }, "#gNext", "#gReset",
+    o => { document.querySelectorAll("#gN button").forEach(b => b.onclick = () => o.aller(EV.findIndex(e => e[0] === +b.dataset.v))); }); })();
+
+W.paquets = suite(() => 4, k => { const q = Math.min(k, 3), r = 17 - 5 * q, j = n => "<i></i>".repeat(n);
+  $("#jet").innerHTML = Array.from({length:q}, (_, i) => `<div class="paq"><span>${j(5)}</span><small>paquet ${i+1}</small></div>`).join("") + `<div class="paq reste"><span>${j(r)}</span><small>r = ${r}</small></div>`;
+  $("#jmsg").textContent = k === 0 ? "Avant la boucle : q = 0 et r = 17." : k < 4 ? `Tour ${k} : q = ${q} et r = ${r}. ${r >= 5 ? "r ≥ 5 : on continue." : "Peut-on encore ranger un paquet ?"}` : "r = 2 < 5 : la boucle s'arrête. Résultat : q = 3."; }, "#jNext", "#jReset");
+
+W.fuite = suite(() => 5, k => { const v = 5 - 2 * k, X = n => 40 + (5 - n) * 64; let s = `<svg viewBox="0 0 720 130" role="img" aria-label="Valeurs successives de n"><line x1="20" y1="90" x2="700" y2="90"/>`;
+  for (let n = 5; n >= -5; n--) s += `<g class="${n === 0 ? "zero" : n === v ? "cur" : ""}"><circle cx="${X(n)}" cy="90" r="${n === v || n === 0 ? 9 : 4}"/><text x="${X(n)}" y="122">${n < 0 ? "−" + -n : n}</text></g>`;
+  for (let i = 0; i < k; i++){ const a = X(5 - 2*i), b = X(3 - 2*i); s += `<path class="${i === 2 ? "saut" : ""}" d="M${a} 78Q${(a+b)/2} 6 ${b} 78"/>`; }
+  $("#axe").innerHTML = s + "</svg>"; const t = v < 0 ? "−" + -v : v;
+  $("#amsg").textContent = k === 0 ? "n = 5. La boucle s'arrête seulement si n vaut 0." : v > 0 ? `n = ${t} : différent de 0, on continue.` : k === 3 ? "n = −1 : on a sauté par-dessus 0 !" : `n = ${t} : toujours différent de 0… et cela ne changera plus.`; }, "#aNext", "#aReset");
+
+W.trace = suite(() => 3, k => { const L = [["q", i => i], ["r", i => 17 - 5*i], ["5q + r", () => 17]];
+  $("#tra").innerHTML = `<tr><th>Après le tour n°</th>${[0,1,2,3].map(i => `<th>${i ? i : "0 (avant)"}</th>`).join("")}</tr>` + L.map(([t, f], l) => `<tr class="${l === 2 ? "inv" : ""}"><th>${t}</th>${[0,1,2,3].map(i => `<td class="${i && i <= k ? "v" : ""}">${i <= k ? f(i) : "…"}</td>`).join("")}</tr>`).join("");
+  $("#tmsg").textContent = k === 0 ? "Avant la boucle : 5 × 0 + 17 = 17." : `Tour ${k} : 5 × ${k} + ${17 - 5*k} = 17.${k === 3 ? " Et r = 2 < 5 : sortie de la boucle." : ""}`; }, "#tNext", "#tReset");
+
+/* ---- solutions masquées ---- */
+function initSols(){ for (const el of document.querySelectorAll("#body .sol")){ el.classList.add("hid");
+  const b = document.createElement("button"); b.className = "solbtn" + (el.tagName === "SPAN" ? " mini" : "");
+  b.textContent = el.dataset.l || (el.tagName === "SPAN" ? "Réponse" : "Afficher la solution");
+  b.onclick = () => showSol(el); el._b = b; el.before(b); } }
+function showSol(el){ el.classList.remove("hid"); if (el._b){ el._b.remove(); el._b = null; } }
+function nextSol(){ const el = document.querySelector("#body .sol.hid"); if (!el) return false; showSol(el); el.scrollIntoView({block:"nearest", behavior:"smooth"}); return true; }
+
+/* ---- prédire puis révéler ---- */
+let pv = new Set();
+function initPred(rows){ pv = new Set(); const w = document.createElement("div"); w.className = "pred";
+  w.innerHTML = `<p class="cap">Prédire, puis toucher pour révéler</p>` + rows.map((r, i) => `<button class="pr" data-i="${i}"><code>${esc(r[0])}</code><span class="arrow">→</span><span class="res">?</span></button>`).join("");
+  const ici = $("#body .predhere"); if (ici) ici.replaceWith(w); else $("#body").appendChild(w); w.onclick = e => { const b = e.target.closest(".pr"); if (b) showPred(+b.dataset.i); }; }
+function showPred(i){ const r = STEPS[st.step].pred[i], b = document.querySelector(`.pr[data-i="${i}"]`); if (!b || pv.has(i)) return; pv.add(i);
+  b.classList.add("on"); if (r[2]) b.classList.add("err"); b.querySelector(".res").textContent = r[1]; }
+function predNext(){ const n = STEPS[st.step].pred.length; for (let i = 0; i < n; i++) if (!pv.has(i)) return showPred(i); }
+
+/* ---- quiz éclair ---- */
+let qi = 0, qa = false, qscore = 0;
+function initQuiz(){ qi = 0; qa = false; qscore = 0; drawQuiz(); }
+function drawQuiz(){ const z = QUIZ[qi];
+  $("#quiz").innerHTML = `<p class="qn">Question ${qi+1} / ${QUIZ.length}</p><h4>${esc(z.q).replace(/\n/g, "<br>")}</h4><div class="opts">${z.o.map((o, i) => `<button data-o="${i}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div><p class="fb" id="fb"></p><div class="row"><button class="ok" id="qNext" hidden>${qi < QUIZ.length-1 ? "Question suivante" : "Voir le bilan"}</button></div>`;
+  $("#quiz .opts").onclick = e => { const b = e.target.closest("button"); if (b && !qa) answerQuiz(+b.dataset.o); };
+  $("#qNext").onclick = quizNext; }
+function answerQuiz(k){ const z = QUIZ[qi]; qa = true; if (k === z.c) qscore++;
+  document.querySelectorAll("#quiz .opts button").forEach((b, i) => { if (i === z.c) b.classList.add("good"); else if (i === k) b.classList.add("bad"); else b.classList.add("dim"); });
+  const fb = $("#fb"); fb.className = "fb " + (k === z.c ? "yes" : "no"); fb.textContent = (k === z.c ? "Bravo ! " : "Pas tout à fait. ") + z.e; $("#qNext").hidden = false; }
+function quizNext(){ if (qi < QUIZ.length-1){ qi++; qa = false; drawQuiz(); return; }
+  $("#quiz").innerHTML = `<div class="done"><span class="chalk">${qscore} / ${QUIZ.length}</span><p>bonnes réponses pour la classe</p><button id="qAgain">Recommencer le quiz</button></div>`; $("#qAgain").onclick = initQuiz; qi = QUIZ.length; }
+function quizForward(){ if (qi >= QUIZ.length) return false; if (!qa){ answerQuiz(QUIZ[qi].c); qscore--; return true; } quizNext(); return true; }
+
+/* ---- code exécutable (Python dans le navigateur) ---- */
+const PYV = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+let pyP = null;
+function loadPy(){ if (!pyP) pyP = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = PYV + "pyodide.js";
+    sc.onload = () => window.loadPyodide({indexURL: PYV}).then(py => { py.runPython(RUNNER); res(py); }, rej); sc.onerror = () => rej(new Error("réseau")); document.head.appendChild(sc); })
+    .catch(e => { pyP = null; throw e; });
+  return pyP; }
+const RUNNER = `import ast, sys
+class BoucleInfinie(Exception):
+    pass
+def _run(src, maxi=200000):
+    g = {"__name__": "__main__"}
+    c = [0]
+    def suivi(frame, event, arg):
+        if event == "line":
+            c[0] += 1
+            if c[0] > maxi:
+                raise BoucleInfinie("programme interrompu, il ne semble pas s'arrêter")
+        return suivi
+    try:
+        tree = ast.parse(src)
+        last = None
+        if tree.body and isinstance(tree.body[-1], ast.Expr):
+            last = ast.Expression(tree.body.pop().value)
+        sys.settrace(suivi)
+        try:
+            exec(compile(tree, "<cours>", "exec"), g)
+            v = eval(compile(last, "<cours>", "eval"), g) if last is not None else None
+        finally:
+            sys.settrace(None)
+        if v is not None:
+            print(repr(v))
+    except Exception as e:
+        ligne = ""
+        if isinstance(e, AssertionError):
+            t = e.__traceback__
+            while t.tb_next:
+                t = t.tb_next
+            ligne = " : " + src.split("\\n")[t.tb_lineno - 1].split("#")[0].strip()
+        print("⚠ " + type(e).__name__ + (": " + str(e) if str(e) else "") + ligne)`;
+function decorate(pre){ const src = pre.textContent; pre.innerHTML = hl(src); if (!pre.hasAttribute("data-run")) return;
+  const w = document.createElement("div"); w.className = "code"; pre.replaceWith(w);
+  w.innerHTML = `<div class="bar"><span>Python</span><button class="edit">Modifier</button><button class="run">▶ Exécuter</button></div>`;
+  w.appendChild(pre); const out = document.createElement("div"); out.className = "out"; out.hidden = true; w.appendChild(out);
+  let ta = null;
+  w.querySelector(".edit").onclick = e => { if (ta){ pre.innerHTML = hl(ta.value); ta.replaceWith(pre); ta = null; e.target.textContent = "Modifier"; return; }
+    ta = document.createElement("textarea"); ta.value = pre.textContent; ta.spellcheck = false; ta.rows = Math.max(4, ta.value.split("\n").length + 1); pre.replaceWith(ta); ta.focus(); e.target.textContent = "Terminer"; };
+  w.querySelector(".run").onclick = async () => { const code = ta ? ta.value : pre.textContent; out.hidden = false; out.className = "out wait"; out.textContent = "Chargement de Python… (quelques secondes la première fois)";
+    try { const py = await loadPy(); const buf = []; py.setStdout({batched: t => buf.push(t)}); py.setStderr({batched: t => buf.push(t)});
+      py.globals.set("_src", code); py.runPython("_run(_src)"); const t = buf.join("\n");
+      out.className = "out" + (t.includes("⚠") ? " err" : ""); out.textContent = t || "(rien n'est affiché)"; }
+    catch(e){ out.className = "out err"; out.textContent = "Python n'a pas pu se charger : il faut une connexion internet."; } };
+}
+
+/* ---- tirage ---- */
+const pool = () => { const p = []; for (let i=1; i<=st.n; i++) if (!st.abs.includes(i) && !st.pas.includes(i)) p.push(i); return p; };
+const rnd = k => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % k; } catch(e) { return Math.floor(Math.random()*k); } };
+let cur = null;
+function draw(){
+  let p = pool();
+  if (!p.length){ st.pas = []; p = pool(); if (p.length) toast("Tout le monde est passé : nouveau tour"); }
+  if (!p.length){ toast("Aucun élève présent"); return null; }
+  cur = p[rnd(p.length)]; st.pas.push(cur); save(); showDraw(cur, p.length-1);
+  return {numero: cur, restants_dans_le_tour: p.length-1};
+}
+function showDraw(x, left){
+  $("#ovDraw").classList.add("show"); const el = $("#num"); $("#dmeta").textContent = "";
+  const done = () => { el.classList.remove("roll"); el.textContent = x; $("#dmeta").textContent = `${left} élève${left>1?'s':''} restant${left>1?'s':''} dans ce tour · ${st.sc[x]||0} point${(st.sc[x]||0)>1?'s':''}`; $("#pt").focus(); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  el.classList.add("roll"); let t = 0; clearInterval(showDraw.h);
+  showDraw.h = setInterval(() => { el.textContent = 1 + rnd(st.n); if ((t += 70) > 1100){ clearInterval(showDraw.h); done(); } }, 70);
+}
+const closeOv = () => { for (const o of document.querySelectorAll(".ov")) o.classList.remove("show"); };
+
+/* ---- classe ---- */
+function renderGrid(){
+  $("#eff").value = st.n; let h = "";
+  for (let i=1; i<=st.n; i++) h += `<button data-n="${i}" class="${st.abs.includes(i)?'abs':''} ${st.pas.includes(i)?'pas':''}" aria-label="Élève ${i}">${i}${st.sc[i]?`<sup>${st.sc[i]}</sup>`:''}</button>`;
+  $("#grid").innerHTML = h;
+}
+
+/* ---- chrono ---- */
+let tEnd = 0, tTot = 0, tLeft = 0, tH = null, actx = null;
+function beep(){ try { actx = actx || new AudioContext(); [0, .25, .5].forEach(d => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.15, actx.currentTime+d); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+d+.2); o.connect(g).connect(actx.destination); o.start(actx.currentTime+d); o.stop(actx.currentTime+d+.22); }); } catch(e) {} }
+function fmt(s){ s = Math.ceil(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+function tick(){ const left = Math.max(0, (tEnd - Date.now())/1000); $("#clk").textContent = fmt(left); $("#ring").style.setProperty("--p", tTot ? left/tTot : 0);
+  if (left <= 0){ clearInterval(tH); tH = null; tEnd = 0; $("#ring").classList.add("end"); $("#clk").textContent = "0:00"; beep(); toast("Temps écoulé !"); } }
+function startTimer(s){ s = Math.max(5, Math.min(1800, Math.round(+s || 60))); try { actx = actx || new AudioContext(); } catch(e) {}
+  $("#ring").classList.remove("end"); tTot = s; tEnd = Date.now() + s*1000; clearInterval(tH); tH = setInterval(tick, 200); tick(); return {chrono_lance: s}; }
+function toggleTimer(){ if (tH){ tLeft = (tEnd - Date.now())/1000; clearInterval(tH); tH = null; $("#clk").textContent = "❚❚ " + fmt(tLeft); }
+  else if (tLeft > 0){ tEnd = Date.now() + tLeft*1000; tLeft = 0; tH = setInterval(tick, 200); } }
+
+/* ---- assistant ---- */
+let sample = null, tts = null, dict = null, busy = false; const hist = [];
+const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+const CHIPS = [
+ ["Question rapide", "Pose UNE question courte à la classe sur l'étape affichée, sans donner la réponse."],
+ ["Désigne un élève", "Tire au sort un élève avec l'outil tirer_eleve, puis adresse-lui une question courte sur l'étape affichée (sans la réponse)."],
+ ["Donne la réponse", "Donne la réponse attendue à ta dernière question, avec une justification brève."],
+ ["Explique autrement", "Ré-explique la notion de l'étape affichée autrement, avec une analogie concrète, en 4 phrases au plus."],
+ ["Piège à trouver", "Montre un court code Python faux qu'un élève pourrait écrire sur cette notion, et demande à la classe de trouver l'erreur, sans la révéler."],
+ ["Exercice type CNC", "Propose un court exercice de niveau concours (CNC) sur cette notion : énoncé seul, en 2 ou 3 questions progressives."]
+];
+$("#chips").innerHTML = CHIPS.map((c,i) => `<button data-c="${i}">${c[0]}</button>`).join("");
+const SYS = `Tu es l'assistant pédagogique d'un professeur d'informatique de CPGE (MPSI, Maroc, préparation au CNC), pendant un cours projeté au tableau devant la classe. Chapitre : Correction et terminaison (isinstance et assert, spécification, jeux de tests, variant, invariant de boucle, correction partielle et totale, preuve par récurrence des fonctions récursives). Public : élèves de PREMIÈRE année de CPGE, débutants en Python. Ils n'ont PAS encore vu les listes, les chaînes de caractères ni les tuples : exemples avec des nombres uniquement. Exemples très simples et concrets, pas d'analyse de complexité.
+Règles : réponds en français, brièvement (120 mots au plus), avec des phrases lisibles de loin. Pas de Markdown (ni **, ni #) ; des tirets en début de ligne sont permis. Le code éventuel est du Python 3 simple, sans bibliothèque, placé entre \`\`\` et \`\`\`. Rigueur : définitions exactes. Si tu dépasses le programme de première année, écris « (hors-programme) ».
+Les élèves sont désignés uniquement par leur numéro : n'invente jamais de nom.
+Outils : tirer_eleve (désigne un élève au hasard, sans répétition dans le tour), lancer_chrono (temps de réflexion en secondes), aller_a_etape (affiche l'étape numéro 1 à ${STEPS.length}). Utilise-les quand le professeur le demande ou quand c'est naturel.`;
+const TOOLS = [
+ {name:"tirer_eleve", description:"Tire au sort le numéro d'un élève présent, pas encore interrogé dans le tour, et l'affiche en grand.", inputSchema:{type:"object", properties:{}}, execute: () => { const r = draw(); if (!r) throw new Error("aucun élève disponible"); return r; }},
+ {name:"lancer_chrono", description:"Lance le chronomètre de réflexion affiché au tableau.", inputSchema:{type:"object", properties:{secondes:{type:"integer", description:"durée en secondes, de 10 à 600"}}, required:["secondes"]}, execute: i => startTimer(i && i.secondes)},
+ {name:"aller_a_etape", description:"Affiche une étape du cours au tableau.", inputSchema:{type:"object", properties:{numero:{type:"integer"}}, required:["numero"]}, execute: i => { go((i && i.numero || 1) - 1); return {etape: st.step+1, titre: STEPS[st.step].title}; }}
+];
+function context(){ const s = STEPS[st.step]; const d = document.createElement("div"); d.innerHTML = s.body;
+  return `Étapes du cours : ${STEPS.map((x,i)=>`${i+1}. ${x.kind} – ${x.title}`).join(" ; ")}.
+Étape affichée : ${st.step+1}. ${s.kind} – ${s.title}
+Contenu : ${d.textContent.replace(/\s+/g," ").trim()}
+Question du tableau : ${s.q} (réponse attendue : ${s.a})
+Classe : ${st.n} élèves, numéros 1 à ${st.n}.`; }
+function rich(el, text){ el.textContent = ""; text.split("```").forEach((part, i) => {
+  if (i % 2){ const pre = document.createElement("pre"); pre.textContent = part.replace(/^python\n|^\n/, "").replace(/\n$/, ""); el.appendChild(pre); }
+  else if (part.trim()){ const p = document.createElement("div"); p.textContent = part.replace(/\*\*/g, "").trim(); el.appendChild(p); } }); }
+function addMsg(cls, text){ const e = $("#log .empty"); if (e) e.remove(); const m = document.createElement("div"); m.className = "m " + cls; if (text) m.textContent = text; $("#log").appendChild(m); $("#log").scrollTop = 1e9; return m; }
+async function ask(text, label){
+  text = text.trim(); if (!text || busy) return;
+  if (!sample){ fallback(text, label); return; }
+  busy = true; $("#send").disabled = true; addMsg("u", label || text); if (!label) $("#inp").value = "";
+  const m = addMsg("a", "…"); const body = document.createElement("div"); m.textContent = ""; m.appendChild(body); body.textContent = "…";
+  const used = [];
+  const tools = TOOLS.map(t => ({...t, execute: inp => { used.push(t.name); return t.execute(inp); }}));
+  const prompt = `${SYS}\n\n${context()}\n\n${hist.slice(-8).map(h => (h.r === "u" ? "Professeur : " : "Assistant : ") + h.t).join("\n")}\nProfesseur : ${text}\nAssistant :`;
+  try {
+    const r = await sample(prompt, {tools, cache:false, onText: ({text}) => { rich(body, text); $("#log").scrollTop = 1e9; }});
+    rich(body, r.text); hist.push({r:"u", t:text}, {r:"a", t:r.text});
+    if (used.length){ const u = document.createElement("div"); u.className = "tools"; u.textContent = "Action : " + used.map(n => ({tirer_eleve:"élève tiré au sort", lancer_chrono:"chrono lancé", aller_a_etape:"étape affichée"}[n])).join(", "); m.appendChild(u); }
+    if (tts){ const b = document.createElement("button"); b.className = "spk"; b.textContent = "🔊 Lire à voix haute"; b.onclick = () => tts.speak(r.text.replace(/```[\s\S]*?```/g, " (voir le code au tableau) ").slice(0, 1900), {language:"fr"}).catch(() => {}); m.appendChild(b); }
+  } catch(e) {
+    body.textContent = e && e.code === "rate_limited" ? "Trop de demandes d'un coup : réessaie dans quelques secondes." : e && e.code === "not_granted" ? "L'assistant n'est pas autorisé dans cette vue." : "Je n'ai pas pu répondre. Réessaie.";
+    if (e && e.code === "not_granted"){ sample = null; status(); }
+  }
+  busy = false; $("#send").disabled = false;
+}
+function fallback(text, label){ addMsg("u", label || text); if (!label) $("#inp").value = ""; const s = STEPS[st.step];
+  if (/tire|choisi|désign|qui/i.test(text)) { draw(); addMsg("sys", "Élève tiré au sort."); }
+  else if (/chrono|minute|temps/i.test(text)) { startTimer(60); addMsg("sys", "Chrono lancé : 1 min."); }
+  else addMsg("a", "Assistant hors ligne. Question de la banque :\n" + s.q);
+}
+function status(){ const a = $("#ast"); a.classList.toggle("live", !!sample); a.lastElementChild.textContent = sample ? "en ligne" : "hors ligne";
+  $("#anote").textContent = sample ? "L'assistant voit l'étape affichée et peut tirer un élève, lancer le chrono ou changer d'étape." : "Hors ligne : le tirage, le chrono et la banque de questions fonctionnent ; l'IA s'active quand la page est ouverte sur claude.ai."; }
+status();
+use("sample").then(s => { sample = s; status(); });
+use("tts").then(t => { tts = t; });
+use("dictation").then(d => { if (!d) return; dict = d; const b = $("#mic"); b.hidden = false; let base = "";
+  d.onPartial(({text}) => { $("#inp").value = (base + " " + text).trim(); });
+  d.onFinal(({text}) => { base = (base + " " + text).trim(); $("#inp").value = base; });
+  d.onState(({state}) => { b.classList.toggle("on", state === "listening"); if (state === "listening") base = $("#inp").value; });
+  b.onclick = () => { if (b.classList.contains("on")) d.stop().catch(() => {}); else d.start().catch(() => {}); };
+});
+
+/* ---- events ---- */
+$("#dots").onclick = e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); };
+$("#prev").onclick = () => go(st.step-1); $("#next").onclick = () => go(st.step+1); $("#rev").onclick = reveal;
+$("#drawBtn").onclick = draw; $("#again").onclick = draw; $("#dclose").onclick = closeOv; $("#cclose").onclick = closeOv;
+$("#pt").onclick = () => { if (cur){ st.sc[cur] = (st.sc[cur]||0) + 1; save(); toast(`+1 point pour le n° ${cur}`); } closeOv(); };
+$("#cls").onclick = () => { renderGrid(); $("#ovCls").classList.add("show"); };
+$("#grid").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = +b.dataset.n; st.abs = st.abs.includes(n) ? st.abs.filter(x => x !== n) : [...st.abs, n]; save(); renderGrid(); };
+$("#eff").onchange = e => { st.n = Math.max(1, Math.min(60, +e.target.value || 32)); st.abs = st.abs.filter(x => x <= st.n); st.pas = st.pas.filter(x => x <= st.n); save(); renderGrid(); };
+$("#newRound").onclick = () => { st.pas = []; save(); renderGrid(); toast("Nouveau tour"); };
+$("#zero").onclick = () => { st.sc = {}; save(); renderGrid(); toast("Scores remis à zéro"); };
+for (const o of document.querySelectorAll(".ov")) o.addEventListener("click", e => { if (e.target === o) closeOv(); });
+for (const b of document.querySelectorAll(".pre")) b.onclick = () => startTimer(+b.dataset.s);
+$("#ring").onclick = toggleTimer;
+$("#fs").onclick = () => fullscreen();
+$("#chips").onclick = e => { const b = e.target.closest("button"); if (b) ask(CHIPS[+b.dataset.c][1], CHIPS[+b.dataset.c][0]); };
+$("#askf").onsubmit = e => { e.preventDefault(); ask($("#inp").value); };
+/* ---- télécommande de présentation (‹ › = PageUp/PageDown ou flèches, ▶ = F5/Échap, □ = « . » ou « b ») ---- */
+const drawOpen = () => $("#ovDraw").classList.contains("show");
+function forward(){
+  if (unzoom()) return;                                                    // quitte d'abord le zoom
+  if (drawOpen()) return $("#pt").click();                                  // › pendant un tirage : +1 point
+  if (STEPS[st.step].w && W[STEPS[st.step].w].fwd()) return;  // fait avancer l'animation
+  const cs = STEPS[st.step];
+  if (cs.pred && pv.size < cs.pred.length) return predNext();             // révèle la prédiction suivante
+  if (nextSol()) return;                                                   // réponse ou phrase du polycopié suivante
+  if (cs.quiz && quizForward()) return;                                    // quiz : réponse puis question suivante
+  go(st.step+1);                                                            // 2e appui : étape suivante
+}
+function backward(){ if (drawOpen() || $("#ovCls").classList.contains("show") || $("#ovSteps").classList.contains("show")) return closeOv(); go(st.step-1); }
+function fullscreen(){ try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); } catch(e) {} }
+document.addEventListener("keydown", e => {
+  const lk = $("#lastKey"); if (lk) lk.textContent = (e.shiftKey ? "Maj + " : "") + (e.key === " " ? "Espace" : e.key);
+  const k = e.key, typing = e.target && e.target.closest && e.target.closest("input,textarea");
+  if (k === "F5"){ e.preventDefault(); return fullscreen(); }               // jamais de rechargement de la page
+  if (k === "Escape"){ closeOv(); unzoom(); return; }
+  if (k === "PageDown"){ e.preventDefault(); return forward(); }
+  if (k === "PageUp"){ e.preventDefault(); return backward(); }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const l = k.toLowerCase();
+  if (l === "arrowright"){ e.preventDefault(); forward(); }
+  else if (l === "arrowleft"){ e.preventDefault(); backward(); }
+  else if (k === "." || l === "b"){ e.preventDefault(); draw(); }           // bouton écran noir : qui répond ?
+  else if (l === "z") toggleCadre(); else if (l === "a") toggleAI(); else if (l === "t") draw(); else if (l === "c") startTimer(60);
+});
+/* ---- mobile : barre du bas, onglets, glissement ---- */
+$("#mBack").onclick = backward; $("#mFwd").onclick = forward; $("#mDraw").onclick = draw;
+$("#mTab").onclick = () => { const m = $(".main"), on = m.classList.toggle("ia"); $("#mTab").textContent = on ? "Cours" : "Assistant"; if (on) $("#log").scrollTop = 1e9; };
+{ let x0 = null, y0 = 0; const sl = $(".board");
+  sl.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  sl.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest("pre,.scroll,textarea,.code")) (dx < 0 ? forward : backward)(); }, {passive:true}); }
+/* ---- liste des séquences ---- */
+$("#stepnum").onclick = () => { $("#slist").innerHTML = STEPS.map((x, i) => `<button data-i="${i}" class="${i===st.step?'on':''}"><b>${i+1}</b><span>${esc(x.title)}</span></button>`).join("");
+  $("#ovSteps").classList.add("show"); };
+$("#slist").onclick = e => { const b = e.target.closest("button"); if (b){ closeOv(); go(+b.dataset.i); } };
+
+/* ---- assistant repliable ---- */
+const KA = "cours-assistant-ouvert";
+function setAI(open){ $(".main").classList.toggle("noai", !open); $("#aiBtn").classList.toggle("on", open); $("#aiBtn").setAttribute("aria-pressed", String(open));
+  try { localStorage.setItem(KA, open ? "1" : "0"); } catch(e) {} }
+function toggleAI(){ unzoom(); setAI($(".main").classList.contains("noai")); }
+{ let o = false; try { o = localStorage.getItem(KA) === "1"; } catch(e) {} setAI(o); }
+$("#aiBtn").onclick = toggleAI;
+
+/* ---- zoom sur une partie du tableau ---- */
+let cadreOn = false, zoomed = false;
+const zw = $("#zw"), sl = $(".slate"), veil = document.createElement("div"), zx = document.createElement("button");
+veil.className = "veil"; zx.className = "zexit"; $(".board").append(veil, zx);
+function setCadre(on){ cadreOn = on; $("#zoomBtn").classList.toggle("on", on || zoomed);
+  if (on){ veil.style.top = sl.offsetTop + "px"; veil.style.height = sl.clientHeight + "px"; veil.innerHTML = ""; }
+  veil.classList.toggle("on", on);
+  zx.className = "zexit" + (on ? " on hint" : zoomed ? " on" : "");
+  zx.textContent = on ? "Tracez un cadre, ou touchez un bloc · Échap pour annuler" : "Quitter le zoom · Échap"; }
+function zoomTo(r){ const s0 = sl.getBoundingClientRect(), z = zw.getBoundingClientRect(), pad = 28;
+  const k = Math.max(1.15, Math.min(4, (s0.width - 2*pad) / r.width, (s0.height - 2*pad) / r.height));
+  const cx = r.left + r.width/2 - z.left, cy = r.top + r.height/2 - z.top;
+  const tx = s0.left + s0.width/2 - z.left - cx * k, ty = s0.top + s0.height/2 - z.top - cy * k;
+  sl.classList.add("zoomed"); zw.style.transform = `translate(${tx}px,${ty}px) scale(${k})`; zoomed = true; setCadre(false); }
+function unzoom(){ if (!zoomed && !cadreOn) return false; zw.style.transform = ""; sl.classList.remove("zoomed"); zoomed = false; setCadre(false); return true; }
+function toggleCadre(){ if (zoomed || cadreOn) unzoom(); else setCadre(true); }
+$("#zoomBtn").onclick = toggleCadre; zx.onclick = unzoom;
+{ let p0 = null, box = null;
+  veil.addEventListener("pointerdown", e => { e.preventDefault(); veil.setPointerCapture(e.pointerId); const v = veil.getBoundingClientRect();
+    p0 = {x: e.clientX, y: e.clientY, l: v.left, t: v.top}; box = document.createElement("div"); box.className = "sel"; veil.appendChild(box); });
+  veil.addEventListener("pointermove", e => { if (!p0) return; const x = Math.min(p0.x, e.clientX), y = Math.min(p0.y, e.clientY);
+    Object.assign(box.style, {left: (x - p0.l) + "px", top: (y - p0.t) + "px", width: Math.abs(e.clientX - p0.x) + "px", height: Math.abs(e.clientY - p0.y) + "px"}); });
+  veil.addEventListener("pointerup", e => { if (!p0) return; const w = Math.abs(e.clientX - p0.x), h = Math.abs(e.clientY - p0.y);
+    const r = {left: Math.min(p0.x, e.clientX), top: Math.min(p0.y, e.clientY), width: w, height: h}; p0 = null;
+    if (w > 24 && h > 16) return zoomTo(r);
+    const hit = document.elementsFromPoint(e.clientX, e.clientY).find(el => el !== veil && zw.contains(el));   // un simple clic : zoom sur le bloc touché
+    const t = hit && (hit.closest(".code,pre,.box,.pb,.recipe>div,.goals>div,.traps>div,.ex>div,.pr,table,.poly,.gates,.jetons,.axe,.qs li,.quiz,li,p,h2") || hit);
+    if (t){ const b = t.getBoundingClientRect(); zoomTo({left: b.left - 12, top: b.top - 12, width: b.width + 24, height: b.height + 24}); } else setCadre(false); });
+}
+
+/* ---- mise en page intelligente : on essaie plusieurs découpages, on garde le plus compact, puis on réduit si besoin ---- */
+let fitDuo = false, fitZoom = 1, fitBusy = false;
+const ZOOM_MIN = 0.76, ZOOM_MAX = 1.3;
+const deborde = () => $("#zw").scrollHeight > $(".slate").clientHeight + 2;
+function annulerFit(){ const b = $("#body");
+  if (fitDuo){ const kids = [...b.querySelectorAll(":scope > .col > *")]; b.replaceChildren(...kids); b.classList.remove("duo"); }
+  b.style.zoom = ""; fitDuo = false; fitZoom = 1; }
+function decouper(b, kids, i){ const g = document.createElement("div"), d = document.createElement("div"); g.className = d.className = "col";
+  g.append(...kids.slice(0, i)); d.append(...kids.slice(i)); b.replaceChildren(g, d); b.classList.add("duo"); }
+function fit(){ if (fitBusy || zoomed) return; fitBusy = true;
+  try {
+    const b = $("#body"), sl = $(".slate"), zw = $("#zw"), large = sl.clientWidth >= 1000;
+    if (!deborde() && !large) return;
+    const kids = [...b.children], h0 = zw.scrollHeight;
+    if (sl.clientWidth >= 1000 && kids.length > 1){
+      let best = {h: h0, i: 0};
+      for (let i = 1; i < kids.length; i++){ decouper(b, kids, i); const h = zw.scrollHeight; if (h < best.h - 12) best = {h, i}; }
+      b.replaceChildren(...kids); b.classList.remove("duo");
+      // deux colonnes si ça évite le défilement, ou, sur grand écran, si ça libère nettement de la hauteur
+      if (best.i && (h0 > sl.clientHeight || best.h < h0 * 0.85)){ decouper(b, kids, best.i); fitDuo = true; } }
+    if (deborde()){ while (deborde() && fitZoom > ZOOM_MIN){ fitZoom = Math.round((fitZoom - 0.04) * 100) / 100; b.style.zoom = fitZoom; } }
+    else if (large){   // grand écran : on agrandit tant que tout reste visible
+      while (fitZoom < ZOOM_MAX){ const z = Math.round((fitZoom + 0.05) * 100) / 100; b.style.zoom = z; if (deborde()){ b.style.zoom = fitZoom; break; } fitZoom = z; } }
+  } finally { fitBusy = false; } }
+function refit(){ if (zoomed) return; annulerFit(); fit(); }
+{ const ro = new ResizeObserver(() => requestAnimationFrame(() => { if (deborde() && fitZoom > ZOOM_MIN) refit(); }));
+  ro.observe($("#body")); ro.observe($(".slate")); }
+addEventListener("resize", () => { clearTimeout(refit.h); refit.h = setTimeout(refit, 150); });
+
+go(st.step);
+}
+</script>
+</body>
+</html>
